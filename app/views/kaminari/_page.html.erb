@@ -12,7 +12,6 @@
        class: pagination_page_link_classes,
      } %>
   <% link_options[:rel] = page.rel if page.rel %>
-  <% link_options[:remote] = remote if remote %>
 
   <%= link_to page, url, link_options %>
 <% end %>

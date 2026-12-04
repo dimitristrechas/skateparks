@@ -1,11 +1,9 @@
-require:
-  - rubocop-rails
-
 plugins:
   - rubocop-capybara
   - rubocop-factory_bot
   - rubocop-minitest
   - rubocop-performance
+  - rubocop-rails
 
 AllCops:
   NewCops: enable

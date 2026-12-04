@@ -1,4 +1,5 @@
-version: 0.8.10
+version: 0.11.3
+framework: actionview
 
 files:
   exclude:
