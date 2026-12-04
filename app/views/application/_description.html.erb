@@ -1,5 +1,5 @@
 <meta
   id="head-description-meta"
   name="description"
-  content="<%= @meta_description.blank? ? t('application.meta_description') : @meta_description %>"
+  content="<%= meta_description.presence || t('application.meta_description') %>"
 >

@@ -2,8 +2,8 @@
 
 <html lang="<%= I18n.locale %>">
   <head>
-    <%= render partial: "/application/title" %>
-    <%= render partial: "/application/description" %>
+    <%= render "application/title", title: @title %>
+    <%= render "application/description", meta_description: @meta_description %>
 
     <% if content_for?(:meta_robot) %>
       <%= yield :meta_robot %>
@@ -82,7 +82,7 @@
     <%= javascript_importmap_tags %>
     <%= favicon_link_tag asset_path("favicon/favicon.ico") %>
 
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       function applyTheme() {
         if (
           localStorage.theme === "dark" ||
