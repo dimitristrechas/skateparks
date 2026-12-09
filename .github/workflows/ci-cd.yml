@@ -29,7 +29,7 @@ env:
   # renovate: datasource=ruby-version depName=ruby versioning=ruby
   RUBY_VERSION: 4.0.10
   # renovate: datasource=node-version depName=node versioning=node
-  NODE_VERSION: 26.14.0
+  NODE_VERSION: 26.15.0
   # renovate: datasource=github-releases depName=rhysd/actionlint versioning=semver
   ACTIONLINT_VERSION: 1.7.12
   # renovate: datasource=github-releases depName=hadolint/hadolint versioning=semver
