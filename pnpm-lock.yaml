@@ -198,10 +198,10 @@ importers:
         specifier: 8.1.401
         version: 8.1.401(trix@2.1.20)
       '@tailwindcss/forms':
-        specifier: ^0.5.10
+        specifier: 0.5.11
         version: 0.5.11(tailwindcss@4.3.5)
       '@tailwindcss/typography':
-        specifier: ^0.5.16
+        specifier: 0.5.20
         version: 0.5.20(tailwindcss@4.3.5)
       flowbite:
         specifier: 5.0.0
@@ -211,16 +211,16 @@ importers:
         version: 2.1.20
     devDependencies:
       '@herb-tools/formatter':
-        specifier: ^0.11.0
+        specifier: 0.11.3
         version: 0.11.3(tailwindcss@4.3.5)
       '@herb-tools/linter':
-        specifier: ^0.11.0
+        specifier: 0.11.3
         version: 0.11.3(tailwindcss@4.3.5)
       prettier:
-        specifier: ^3.6.2
+        specifier: 3.10.2
         version: 3.10.2
       tailwindcss:
-        specifier: ^4.1.0
+        specifier: 4.3.5
         version: 4.3.5
 
 packages:

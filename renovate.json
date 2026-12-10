@@ -1,16 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommits", "group:allNonMajor"],
+  "extends": ["config:best-practices", ":semanticCommits", ":pinAllExceptPeerDependencies"],
+  "timezone": "Europe/Athens",
   "labels": ["dependencies"],
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "osvVulnerabilityAlerts": true,
+  "platformAutomerge": true,
+  "rebaseWhen": "conflicted",
+  "automergeSchedule": ["* 8-18 * * 1-5"],
   "lockFileMaintenance": {
-    "enabled": true
+    "enabled": true,
+    "automerge": true,
+    "extends": ["schedule:weekly"]
   },
   "customManagers": [
     {
-      "description": "Update `# renovate:` annotated *_VERSION env vars in GitHub Actions workflows (e.g. RUBY_VERSION, NODE_VERSION)",
+      "description": "Update `# renovate:` annotated *_VERSION env vars in GitHub Actions workflows (e.g. ACTIONLINT_VERSION)",
       "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
       "matchStrings": [
@@ -30,60 +36,81 @@
   ],
   "packageRules": [
     {
-      "description": "Mirror pnpm minimumReleaseAge (24h): hold npm updates until CI's install gate passes",
-      "matchDatasources": ["npm"],
+      "description": "Hold npm and gem updates 24h (supply-chain buffer, mirrors pnpm minimumReleaseAge); security fixes bypass via vulnerabilityAlerts",
+      "matchDatasources": ["npm", "rubygems"],
       "minimumReleaseAge": "1 day",
       "internalChecksFilter": "strict"
     },
     {
-      "description": "One weekly PR for all minor/patch/pin/digest updates across gems, npm, Actions, and Docker (auto-merge when checks pass)",
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "description": "One PR for all minor/patch/pin/digest updates across gems, npm, Actions, and Docker; automerged after required CI",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "matchPackageNames": ["!postgres", "!/^@herb-tools//", "!prettier"],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-non-major",
       "automerge": true,
-      "automergeType": "pr",
-      "platformAutomerge": true
+      "automergeType": "pr"
     },
     {
-      "description": "Group major Ruby updates (gems, .ruby-version, Ruby Docker tags)",
+      "description": "Ruby major: .ruby-version, Gemfile, Dockerfile ARGs move together",
+      "matchDepNames": ["ruby"],
       "matchUpdateTypes": ["major"],
-      "matchManagers": ["bundler", "ruby-version", "dockerfile"],
-      "matchPackageNames": ["ruby"],
       "groupName": "Ruby (major)",
       "groupSlug": "major-ruby"
     },
     {
+      "description": "Node major: .nvmrc and Dockerfile ARGs move together",
+      "matchDepNames": ["node"],
       "matchUpdateTypes": ["major"],
-      "matchManagers": ["npm", "nodenv", "nvm"],
+      "groupName": "Node (major)",
+      "groupSlug": "major-node"
+    },
+    {
+      "matchDatasources": ["npm"],
+      "matchUpdateTypes": ["major"],
       "groupName": "npm packages (major)",
       "groupSlug": "major-npm-packages"
     },
     {
-      "description": "Unify the same Docker image across managers (compose, Dockerfile, CI service containers) into one major-update PR",
+      "description": "Same Docker image across compose, Dockerfiles and CI service containers in one major PR",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["major"],
-      "matchPackageNames": ["!ruby"],
+      "matchPackageNames": ["!ruby", "!postgres"],
       "groupName": "Docker images (major)",
       "groupSlug": "major-docker-images"
     },
     {
-      "matchUpdateTypes": ["major"],
       "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["major"],
       "groupName": "GitHub Actions (major)",
       "groupSlug": "major-github-actions"
     },
     {
-      "matchUpdateTypes": ["major"],
-      "matchManagers": ["docker-compose", "dockerfile"],
-      "groupName": "Docker images (major)",
-      "groupSlug": "major-docker-images",
-      "matchPackageNames": ["!ruby"]
-    },
-    {
-      "description": "Pin postgres to the major running in production (Dokploy postgres:17); bump only as part of a planned prod upgrade",
+      "description": "Local/CI Postgres must match prod (Dokploy). Manual merge; update the Dokploy image in the same step.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["postgres"],
-      "allowedVersions": "/^17/"
+      "automerge": false,
+      "prBodyNotes": [
+        "⚠️ Before merging: set the Dokploy prod Postgres image to the exact same `postgres:<tag>@<digest>` as `docker-compose.yml`."
+      ]
+    },
+    {
+      "description": "Postgres major needs pg_upgrade on prod; do it by hand",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Herb/Prettier releases change formatter output; own PR, never automerge, reformat in branch",
+      "matchPackageNames": ["/^@herb-tools//", "prettier"],
+      "groupName": "formatters",
+      "groupSlug": "formatters",
+      "automerge": false,
+      "postUpgradeTasks": {
+        "commands": ["pnpm install --frozen-lockfile --ignore-scripts", "pnpm herb:format", "pnpm prettier:fix"],
+        "fileFilters": ["**/*"],
+        "executionMode": "branch"
+      }
     },
     {
       "matchPackageNames": ["renovatebot/github-action"],

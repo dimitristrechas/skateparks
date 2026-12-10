@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:1
 
-# Keep these in sync with .ruby-version, .node-version and the Gemfile.
+# Keep these in sync with .ruby-version, .nvmrc and the Gemfile (test/lib/version_sync_test.rb).
 # renovate: datasource=ruby-version depName=ruby versioning=ruby
 ARG RUBY_VERSION=4.0.10
 # renovate: datasource=node-version depName=node versioning=node
