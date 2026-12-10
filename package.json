@@ -3,8 +3,8 @@
     "@rails/actiontext": "8.1.401",
     "@tailwindcss/forms": "0.5.11",
     "@tailwindcss/typography": "0.5.20",
-    "flowbite": "4.0.2",
-    "trix": "2.1.19"
+    "flowbite": "5.0.0",
+    "trix": "2.1.20"
   },
   "devDependencies": {
     "@herb-tools/formatter": "0.11.3",
@@ -12,7 +12,7 @@
     "prettier": "3.10.2",
     "tailwindcss": "4.3.5"
   },
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">=26"
   },

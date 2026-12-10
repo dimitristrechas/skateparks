@@ -29,7 +29,7 @@ env:
   # renovate: datasource=github-releases depName=rhysd/actionlint versioning=semver
   ACTIONLINT_VERSION: 1.7.12
   # renovate: datasource=github-releases depName=hadolint/hadolint versioning=semver
-  HADOLINT_VERSION: 2.15.1
+  HADOLINT_VERSION: 2.16.1
   DOCKER_CACHE_SCOPE: application-image-arm64
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
