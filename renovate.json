@@ -8,6 +8,7 @@
   "osvVulnerabilityAlerts": true,
   "platformAutomerge": true,
   "rebaseWhen": "conflicted",
+  "automergeSchedule": ["* 8-18 * * 1-5"],
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
