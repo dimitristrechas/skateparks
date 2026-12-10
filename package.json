@@ -1,16 +1,16 @@
 {
   "dependencies": {
     "@rails/actiontext": "8.1.401",
-    "@tailwindcss/forms": "^0.5.10",
-    "@tailwindcss/typography": "^0.5.16",
+    "@tailwindcss/forms": "0.5.11",
+    "@tailwindcss/typography": "0.5.20",
     "flowbite": "4.0.2",
     "trix": "2.1.19"
   },
   "devDependencies": {
-    "@herb-tools/formatter": "^0.11.0",
-    "@herb-tools/linter": "^0.11.0",
-    "prettier": "^3.6.2",
-    "tailwindcss": "^4.1.0"
+    "@herb-tools/formatter": "0.11.3",
+    "@herb-tools/linter": "0.11.3",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5"
   },
   "packageManager": "pnpm@12.26.0",
   "engines": {

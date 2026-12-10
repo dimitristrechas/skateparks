@@ -26,10 +26,6 @@ permissions:
   contents: read
 
 env:
-  # renovate: datasource=ruby-version depName=ruby versioning=ruby
-  RUBY_VERSION: 4.0.10
-  # renovate: datasource=node-version depName=node versioning=node
-  NODE_VERSION: 26.14.0
   # renovate: datasource=github-releases depName=rhysd/actionlint versioning=semver
   ACTIONLINT_VERSION: 1.7.12
   # renovate: datasource=github-releases depName=hadolint/hadolint versioning=semver
@@ -118,7 +114,6 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
 
       - name: Cache compiled assets
@@ -140,7 +135,7 @@ jobs:
         if: steps.cache-assets.outputs.cache-hit != 'true'
         uses: actions/setup-node@v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
@@ -185,7 +180,6 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: ${{ env.RUBY_VERSION }}
           bundler-cache: true
       - run: bundle exec rails zeitwerk:check
       - run: bundle exec rubocop --force-exclusion
@@ -200,7 +194,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile

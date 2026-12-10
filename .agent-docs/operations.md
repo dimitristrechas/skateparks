@@ -20,7 +20,7 @@ docker compose exec skateparks-db psql -U root -c "SELECT version();"
 
 ## Node version
 
-Node **26.13.0** is pinned in `.nvmrc` and `.node-version`. `package.json` declares `engines.node >= 26` and `pnpm-workspace.yaml` sets `engineStrict: true`, so `pnpm install` fails with a clear error under older Node. Interactive shells switch automatically through the nvm `.nvmrc` hook; `scripts.sh` also prepends the matching nvm `bin` directory, so lint/format commands use the pinned version even in non-interactive shells (IDEs, agents).
+Node is pinned in `.nvmrc` (CI and the Dockerfiles must match; `test/lib/version_sync_test.rb` enforces it). `package.json` declares `engines.node >= 26` and `pnpm-workspace.yaml` sets `engineStrict: true`, so `pnpm install` fails with a clear error under older Node. Interactive shells switch automatically through the nvm `.nvmrc` hook; `scripts.sh` also prepends the matching nvm `bin` directory, so lint/format commands use the pinned version even in non-interactive shells (IDEs, agents).
 
 ## Docker architecture
 

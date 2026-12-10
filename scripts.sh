@@ -3,11 +3,11 @@
 # Docs invoke this as `sh scripts.sh`; leave POSIX mode so `echo -e` colors work.
 set +o posix 2>/dev/null || true
 
-# Use the Node version pinned in .nvmrc/.node-version for project tooling, even
+# Use the Node version pinned in .nvmrc for project tooling, even
 # when the calling shell has not loaded nvm (non-interactive shells, IDEs, agents).
 use_project_node() {
     local version node_bin
-    version=$(cat .nvmrc 2>/dev/null || cat .node-version 2>/dev/null)
+    version=$(cat .nvmrc 2>/dev/null)
     version="${version#v}"
     [ -n "$version" ] || return 0
     node_bin="${NVM_DIR:-$HOME/.nvm}/versions/node/v${version}/bin"
