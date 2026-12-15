@@ -85,12 +85,13 @@
       "groupSlug": "major-github-actions"
     },
     {
-      "description": "Local/CI Postgres must match prod (Dokploy). Manual merge; update the Dokploy image in the same step.",
+      "description": "Local/CI Postgres must match prod (Dokploy, Debian image). Exact minor tag, no digest: PRs only on Postgres minor releases, not base-image rebuilds. Manual merge; update the Dokploy image in the same step.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["postgres"],
+      "pinDigests": false,
       "automerge": false,
       "prBodyNotes": [
-        "⚠️ Before merging: set the Dokploy prod Postgres image to the exact same `postgres:<tag>@<digest>` as `docker-compose.yml`."
+        "⚠️ Before merging: set the Dokploy prod Postgres image to the exact same `postgres:<tag>` as `docker-compose.yml` and redeploy it (minor upgrade, restart only)."
       ]
     },
     {
