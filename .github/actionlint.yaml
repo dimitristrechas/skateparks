@@ -1,0 +1,4 @@
+# GitHub-hosted labels actionlint 1.7.12 doesn't know yet. Drop once actionlint ships them.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04-arm
