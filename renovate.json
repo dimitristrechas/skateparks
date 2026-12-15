@@ -2,13 +2,13 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:best-practices", ":semanticCommits", ":pinAllExceptPeerDependencies"],
   "timezone": "Europe/Athens",
+  "schedule": ["before 10am"],
   "labels": ["dependencies"],
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "osvVulnerabilityAlerts": true,
   "platformAutomerge": true,
   "rebaseWhen": "conflicted",
-  "automergeSchedule": ["* 8-18 * * 1-5"],
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
@@ -42,6 +42,18 @@
       "internalChecksFilter": "strict"
     },
     {
+      "description": "Hold Node 3 days (supply-chain buffer) so .nvmrc and Dockerfile ARGs bump together in one run",
+      "matchDepNames": ["node"],
+      "minimumReleaseAge": "3 days",
+      "internalChecksFilter": "strict"
+    },
+    {
+      "description": "Hold Ruby 3 days so the ruby:<version>-slim Docker image exists before .ruby-version, Gemfile and Dockerfile ARGs bump",
+      "matchDepNames": ["ruby"],
+      "minimumReleaseAge": "3 days",
+      "internalChecksFilter": "strict"
+    },
+    {
       "description": "One PR for all minor/patch/pin/digest updates across gems, npm, Actions, and Docker; automerged after required CI",
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
       "matchPackageNames": ["!postgres", "!/^@herb-tools//", "!prettier"],
@@ -58,11 +70,12 @@
       "groupSlug": "major-ruby"
     },
     {
-      "description": "Node major: .nvmrc and Dockerfile ARGs move together",
+      "description": "Node major: .nvmrc and Dockerfile ARGs move together, manual merge",
       "matchDepNames": ["node"],
       "matchUpdateTypes": ["major"],
       "groupName": "Node (major)",
-      "groupSlug": "major-node"
+      "groupSlug": "major-node",
+      "automerge": false
     },
     {
       "matchDatasources": ["npm"],
