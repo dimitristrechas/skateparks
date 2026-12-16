@@ -69,7 +69,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:17.11
+        image: postgres:17.12
         env:
           POSTGRES_USER: skateparks
           POSTGRES_PASSWORD: skateparks
