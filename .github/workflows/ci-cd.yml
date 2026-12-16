@@ -204,7 +204,7 @@ jobs:
       - run: pnpm audit --audit-level moderate
 
   docker-validate:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 25
     needs:
       - workflow-lint
@@ -229,7 +229,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ env.DOCKER_CACHE_SCOPE }}
 
   docker-publish:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 25
     needs:
       - workflow-lint
