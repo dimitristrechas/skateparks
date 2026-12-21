@@ -36,6 +36,10 @@
       "type": "http",
       "url": "https://docs.mcp.cloudflare.com/mcp"
     },
+    "posthog": {
+      "type": "http",
+      "url": "https://mcp.posthog.com/mcp"
+    },
     "dokploy": {
       "command": "npx",
       "args": ["-y", "@dokploy/mcp@latest"],

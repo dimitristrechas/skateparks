@@ -26,6 +26,9 @@ bearer_token_env_var = "CLOUDFLARE_API_TOKEN"
 [mcp_servers.cloudflare-docs]
 url = "https://docs.mcp.cloudflare.com/mcp"
 
+[mcp_servers.posthog]
+url = "https://mcp.posthog.com/mcp"
+
 [mcp_servers.dokploy]
 command = "npx"
 args = ["-y", "@dokploy/mcp@latest"]

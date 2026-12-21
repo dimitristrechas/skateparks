@@ -62,6 +62,11 @@
       "enabled": true,
       "oauth": false
     },
+    "posthog": {
+      "type": "remote",
+      "url": "https://mcp.posthog.com/mcp",
+      "enabled": true
+    },
     "dokploy": {
       "type": "local",
       "command": ["npx", "-y", "@dokploy/mcp@latest"],
