@@ -30,6 +30,9 @@
     "cloudflare-docs": {
       "url": "https://docs.mcp.cloudflare.com/mcp"
     },
+    "posthog": {
+      "url": "https://mcp.posthog.com/mcp"
+    },
     "dokploy": {
       "command": "npx",
       "args": ["-y", "@dokploy/mcp@latest"],
