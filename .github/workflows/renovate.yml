@@ -4,6 +4,20 @@ on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+    inputs:
+      logLevel:
+        description: Log level
+        type: choice
+        options: [info, debug]
+        default: info
+      dryRun:
+        description: Log what would change without touching branches or PRs
+        type: boolean
+        default: false
+      ignoreSchedule:
+        description: Process updates outside their configured schedule
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,4 +35,7 @@ jobs:
           configurationFile: .github/renovate-config.json5
           token: ${{ secrets.RENOVATE_TOKEN }}
         env:
+          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
+          RENOVATE_DRY_RUN: ${{ inputs.dryRun && 'full' || '' }}
+          RENOVATE_FORCE: ${{ inputs.ignoreSchedule && '{"schedule":[]}' || '' }}
           RENOVATE_REPOSITORIES: ${{ github.repository }}

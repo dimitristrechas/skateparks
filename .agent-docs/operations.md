@@ -131,7 +131,7 @@ The verification jobs (`workflow-lint`, `test`, `rubocop-brakeman`, `herb-pretti
 
 ## Renovate (dependency updates)
 
-Self-hosted Renovate runs via `.github/workflows/renovate.yml` on a daily cron (`0 0 * * *`, 00:00 UTC), plus manual `workflow_dispatch`. GitHub Actions may delay scheduled runs by several hours; Renovate has no separate PR schedule, so every successful workflow run can open PRs. Configuration: `.github/renovate-config.json5` (runner settings) and `renovate.json` (package rules).
+Self-hosted Renovate runs via `.github/workflows/renovate.yml` on a daily cron (`0 0 * * *`, 00:00 UTC), plus manual `workflow_dispatch`. GitHub Actions may delay scheduled runs by several hours, so avoid narrow `schedule` windows in `renovate.json` (e.g. `schedule:weekly` means Monday before 4am and never matched). Regular updates only open before 10am Athens time; lock file maintenance runs on every daily run and is what updates transitive dependencies, which Renovate's OSV alerts do not cover. Configuration: `.github/renovate-config.json5` (runner settings) and `renovate.json` (package rules).
 
 PR strategy: one grouped PR for all non-major updates, plus separate grouped PRs for major updates by ecosystem (Ruby, npm, GitHub Actions, Docker). `prHourlyLimit` is disabled so a scheduled run can open every group in one pass. Use the Dependency Dashboard issue to force rate-limited or pending branches if needed.
 
@@ -142,6 +142,10 @@ PR strategy: one grouped PR for all non-major updates, plus separate grouped PRs
 3. Enable **Allow GitHub Actions to create and approve pull requests** (Settings → Actions → General → Workflow permissions).
 
 After merge, trigger the Renovate workflow manually once to verify before the next scheduled run.
+
+**Troubleshooting:** the workflow stays green when a branch fails; check the "Errored" section of the Dependency Dashboard. To see why, run the workflow manually with `logLevel=debug`, `dryRun` and `ignoreSchedule`.
+
+`.github/workflows/audit.yml` runs `bundle-audit` and `pnpm audit` against `main` daily, so new advisories show up before they block a PR.
 
 ## Pre-commit hooks (Lefthook)
 
