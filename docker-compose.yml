@@ -2,7 +2,7 @@ name: skateparks
 
 services:
   skateparks-db:
-    image: postgres:17.11
+    image: postgres:17.12
     container_name: skateparks-db
     command: "postgres -c 'max_connections=500'"
     environment:
