@@ -12,7 +12,7 @@
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
-    "extends": ["schedule:weekly"]
+    "schedule": ["at any time"]
   },
   "customManagers": [
     {
@@ -35,6 +35,11 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Gemfile.lock already pins gems. Renovate's pin strategy drops the quotes around Gemfile ranges, which breaks the whole grouped branch",
+      "matchManagers": ["bundler"],
+      "rangeStrategy": "update-lockfile"
+    },
     {
       "description": "Hold npm and gem updates 24h (supply-chain buffer, mirrors pnpm minimumReleaseAge); security fixes bypass via vulnerabilityAlerts",
       "matchDatasources": ["npm", "rubygems"],
@@ -128,7 +133,7 @@
     },
     {
       "matchPackageNames": ["renovatebot/github-action"],
-      "extends": ["schedule:weekly"]
+      "schedule": ["on monday"]
     }
   ]
 }
