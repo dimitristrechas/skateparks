@@ -137,8 +137,8 @@ PR strategy: one grouped PR for all non-major updates, plus separate grouped PRs
 
 **One-time GitHub setup** (repository Settings):
 
-1. Create a classic PAT at https://github.com/settings/tokens with scopes `repo` and `workflow` (workflow scope is required to update `.github/workflows/*`).
-2. Add repository secret `RENOVATE_TOKEN` with the PAT value (Settings → Secrets and variables → Actions).
+1. Create a private GitHub App at https://github.com/settings/apps/new with the webhook disabled, so Renovate's commits and PRs are authored by `<app-name>[bot]`. Repository permissions: read for Administration and Dependabot alerts; read and write for Checks, Commit statuses, Contents, Issues, Pull requests and Workflows. Install it on this repository only.
+2. Add repository variable `RENOVATE_APP_CLIENT_ID` (the app's client ID) and secret `RENOVATE_APP_PRIVATE_KEY` (contents of a generated `.pem` key) under Settings → Secrets and variables → Actions. The workflow exchanges them for a short-lived installation token on each run.
 3. Enable **Allow GitHub Actions to create and approve pull requests** (Settings → Actions → General → Workflow permissions).
 
 After merge, trigger the Renovate workflow manually once to verify before the next scheduled run.

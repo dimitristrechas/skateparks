@@ -21,7 +21,7 @@ services:
       retries: 30
 
   skateparks-redis:
-    image: redis:8-alpine
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     container_name: skateparks-redis
     command: redis-server
     ports:
@@ -35,7 +35,7 @@ services:
       retries: 30
 
   skateparks-chrome:
-    image: selenium/standalone-chromium:4.54.0
+    image: selenium/standalone-chromium:4.55.0@sha256:d0e779c70b1a656007100111274aebef9e40075a24bb6c138de2025de092e1b3
     container_name: skateparks-chrome
     profiles: ["test"]
     shm_size: 2gb
