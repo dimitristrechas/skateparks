@@ -13,7 +13,7 @@ jobs:
       packages: write
     steps:
       - name: Delete old package versions
-        uses: actions/delete-package-versions@v5
+        uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
         with:
           package-name: skateparks
           package-type: container
@@ -21,7 +21,7 @@ jobs:
           delete-only-untagged-versions: false
 
       - name: Delete untagged versions
-        uses: actions/delete-package-versions@v5
+        uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
         with:
           package-name: skateparks
           package-type: container
