@@ -1,10 +1,10 @@
-# syntax = docker/dockerfile:1
+# syntax = docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # Keep these in sync with .ruby-version, .nvmrc and the Gemfile (test/lib/version_sync_test.rb).
 # renovate: datasource=ruby-version depName=ruby versioning=ruby
 ARG RUBY_VERSION=4.0.10
 # renovate: datasource=node-version depName=node versioning=node
-ARG NODE_VERSION=26.15.0
+ARG NODE_VERSION=26.15.1
 ARG BUNDLER_VERSION=2.7.1
 # renovate: datasource=npm depName=corepack
 ARG COREPACK_VERSION=0.37.0
