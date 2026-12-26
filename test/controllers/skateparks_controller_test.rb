@@ -478,6 +478,17 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, %(hreflang="x-default" href="#{base_url}")
   end
 
+  def test_get_show_hreflang_links_point_to_each_locale_on_greek_page
+    get skatepark_path(@skatepark, locale: :el)
+
+    url = "https://www.example.com/skateparks/#{@skatepark.to_param}"
+
+    assert_select 'link[rel=canonical][href=?]', "#{url}?locale=el"
+    assert_select 'link[hreflang=en][href=?]', url
+    assert_select 'link[hreflang=el][href=?]', "#{url}?locale=el"
+    assert_select 'link[hreflang=x-default][href=?]', url
+  end
+
   def test_get_show_uses_canonical_host_for_canonical_and_og_url
     get_on_apex_host skatepark_path(@skatepark)
 
