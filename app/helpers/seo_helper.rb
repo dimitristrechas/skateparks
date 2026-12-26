@@ -20,8 +20,9 @@ module SeoHelper
   end
 
   def seo_page_url(locale:)
-    url_options = { only_path: false, **canonical_url_options }
-    url_options[:locale] = locale unless locale == I18n.default_locale
+    # An explicit nil stops default_url_options adding the current locale.
+    locale_param = locale == I18n.default_locale ? nil : locale
+    url_options = { only_path: false, locale: locale_param, **canonical_url_options }
 
     url_for(
       url_options.merge(request.query_parameters.symbolize_keys.slice(*LOCALE_ALTERNATE_PARAMS))

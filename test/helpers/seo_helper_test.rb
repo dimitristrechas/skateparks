@@ -69,7 +69,8 @@ class SeoHelperTest < ActionView::TestCase
 
   def test_seo_page_url_omits_locale_param_for_default_locale
     stubs(:request).returns(stub(query_parameters: {}))
-    stubs(:url_for).with({ only_path: false, protocol: 'https' }).returns('https://www.skateparks.gr/skateparks/1-test')
+    stubs(:url_for).with({ only_path: false, protocol: 'https', locale: nil })
+                   .returns('https://www.skateparks.gr/skateparks/1-test')
 
     assert_equal 'https://www.skateparks.gr/skateparks/1-test', seo_page_url(locale: :en)
   end
@@ -86,7 +87,8 @@ class SeoHelperTest < ActionView::TestCase
     stubs(:request).returns(
       stub(query_parameters: { 'country_code' => 'GR', 'sort' => 'popular', 'page' => '2', 'search' => 'bowl' })
     )
-    stubs(:url_for).with({ only_path: false, protocol: 'https', country_code: 'GR', sort: 'popular', page: '2' })
+    options = { only_path: false, protocol: 'https', locale: nil, country_code: 'GR', sort: 'popular', page: '2' }
+    stubs(:url_for).with(options)
                    .returns('https://www.skateparks.gr/skateparks?country_code=GR&page=2&sort=popular')
 
     assert_equal 'https://www.skateparks.gr/skateparks?country_code=GR&page=2&sort=popular', seo_page_url(locale: :en)
