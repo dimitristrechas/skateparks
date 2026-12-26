@@ -1,6 +1,8 @@
 require 'test_helper'
 
 class SchemaHelperTest < ActionView::TestCase
+  include SeoHelper
+
   def test_organization_schema_generates_correct_structure
     stubs(:root_url).returns('https://skateparks.gr/')
 

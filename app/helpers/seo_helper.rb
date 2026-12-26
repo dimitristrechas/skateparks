@@ -15,8 +15,12 @@ module SeoHelper
     !request.path.start_with?('/admin')
   end
 
+  def canonical_url_options
+    { protocol: 'https', host: Rails.configuration.x.canonical_host }.compact
+  end
+
   def seo_page_url(locale:)
-    url_options = { only_path: false, protocol: 'https' }
+    url_options = { only_path: false, **canonical_url_options }
     url_options[:locale] = locale unless locale == I18n.default_locale
 
     url_for(

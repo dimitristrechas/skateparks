@@ -22,7 +22,7 @@ env:
   DOKPLOY_API_URL: https://admin.dimitristrechas.com/api/trpc
   DOKPLOY_APP_ID: mZVliPIPGSjp_84TtBI5R
   ROLLBACK_SCHEDULE_NAME: ops-rollback-migrations
-  HEALTHCHECK_URL: https://skateparks.gr/healthcheck
+  HEALTHCHECK_URL: https://www.skateparks.gr/healthcheck
 
 jobs:
   rollback:

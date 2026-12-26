@@ -478,6 +478,35 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, %(hreflang="x-default" href="#{base_url}")
   end
 
+  def test_get_show_uses_canonical_host_for_canonical_and_og_url
+    get_on_apex_host skatepark_path(@skatepark)
+
+    url = "https://www.skateparks.gr/skateparks/#{@skatepark.to_param}"
+
+    assert_select 'link[rel=canonical][href=?]', url
+    assert_select 'meta[property="og:url"][content=?]', url
+  end
+
+  def test_get_show_uses_canonical_host_for_hreflang_links
+    get_on_apex_host skatepark_path(@skatepark)
+
+    url = "https://www.skateparks.gr/skateparks/#{@skatepark.to_param}"
+
+    assert_select 'link[hreflang=en][href=?]', url
+    assert_select 'link[hreflang=el][href=?]', "#{url}?locale=el"
+    assert_select 'link[hreflang=x-default][href=?]', url
+  end
+
+  def test_json_ld_uses_canonical_host
+    [root_path, skateparks_path, skatepark_path(@skatepark)].each do |path|
+      get_on_apex_host path
+
+      hosts = json_ld_urls.map { |url| URI(url).host }.uniq
+
+      assert_equal ['www.skateparks.gr'], hosts, path
+    end
+  end
+
   def test_get_show_renders_twitter_card_tags
     get skatepark_path(@skatepark)
 
@@ -816,6 +845,19 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def get_on_apex_host(path)
+    Rails.configuration.x.stubs(:canonical_host).returns('www.skateparks.gr')
+    host! 'skateparks.gr'
+    get path
+
+    assert_response :success
+  end
+
+  def json_ld_urls
+    schemas = JSON.parse(css_select('script[type="application/ld+json"]').first.text)
+    schemas.flat_map { |schema| schema.values_at('@id', 'url') }.compact
+  end
 
   def paginate_index_with_one_per_page
     Kaminari.config.stubs(:default_per_page).returns(1)
