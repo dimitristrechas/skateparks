@@ -58,9 +58,10 @@ export default class extends Controller {
     window.posthog.init(this.apiKeyValue, {
       api_host: this.apiHostValue,
       ui_host: this.uiHostValue,
+      // Don't add opt_out_capturing_by_default: on_reject then treats undecided visitors as rejected.
       cookieless_mode: "on_reject",
+      capture_pageview: "history_change",
       person_profiles: "identified_only",
-      opt_out_capturing_by_default: true,
       disable_session_recording: true,
     });
   }
