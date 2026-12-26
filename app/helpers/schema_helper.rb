@@ -23,7 +23,7 @@ module SchemaHelper
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'skateparks.gr',
-      url: root_url(protocol: 'https'),
+      url: root_url(**canonical_url_options),
       description: t('application.meta_description'),
       sameAs: [
         # Social media URLs here
@@ -35,9 +35,9 @@ module SchemaHelper
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      '@id': "#{root_url(protocol: 'https')}#website",
+      '@id': "#{root_url(**canonical_url_options)}#website",
       name: 'skateparks.gr',
-      url: root_url(protocol: 'https'),
+      url: root_url(**canonical_url_options),
       description: t('application.meta_description'),
       inLanguage: I18n.available_locales.map(&:to_s),
     }
@@ -47,13 +47,13 @@ module SchemaHelper
     {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
-      '@id': url_for(only_path: false, protocol: 'https'),
+      '@id': url_for(only_path: false, **canonical_url_options),
       name: title.presence || t('application.title'),
       description: meta_description.presence || t('application.meta_description'),
       image: meta_image.presence || image_url('logo-og.png'),
-      url: url_for(only_path: false, protocol: 'https'),
+      url: url_for(only_path: false, **canonical_url_options),
       isPartOf: {
-        '@id': "#{root_url(protocol: 'https')}#website",
+        '@id': "#{root_url(**canonical_url_options)}#website",
       },
     }
   end
@@ -62,10 +62,10 @@ module SchemaHelper
     schema = {
       '@context': 'https://schema.org',
       '@type': 'SportsActivityLocation',
-      '@id': skatepark_url(skatepark, protocol: 'https'),
+      '@id': skatepark_url(skatepark, **canonical_url_options),
       name: skatepark.seo_title,
       description: skatepark.seo_description,
-      url: skatepark_url(skatepark, protocol: 'https'),
+      url: skatepark_url(skatepark, **canonical_url_options),
       image: skatepark_schema_images(skatepark),
     }
 
@@ -110,12 +110,12 @@ module SchemaHelper
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      '@id': skateparks_url(protocol: 'https'),
+      '@id': skateparks_url(**canonical_url_options),
       name: 'Skateparks',
       description: t('application.meta_description'),
-      url: skateparks_url(protocol: 'https'),
+      url: skateparks_url(**canonical_url_options),
       isPartOf: {
-        '@id': "#{root_url(protocol: 'https')}#website",
+        '@id': "#{root_url(**canonical_url_options)}#website",
       },
       mainEntity: {
         '@type': 'ItemList',

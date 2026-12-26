@@ -78,6 +78,9 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [:id]
 
+  # Host for canonical, og:url, hreflang and JSON-LD URLs, whichever host was requested.
+  config.x.canonical_host = 'www.skateparks.gr'
+
   # Enable DNS rebinding protection and other `Host` header attacks.
   config.hosts = %w[skateparks.gr www.skateparks.gr 127.0.0.1]
   #

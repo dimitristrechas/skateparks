@@ -32,7 +32,7 @@
 
     <meta
       property="og:url"
-      content="<%= public_seo_page? ? canonical_url : url_for(only_path: false, protocol: 'https') %>"
+      content="<%= public_seo_page? ? canonical_url : url_for(only_path: false, **canonical_url_options) %>"
     >
 
     <meta name="twitter:card" content="summary_large_image">

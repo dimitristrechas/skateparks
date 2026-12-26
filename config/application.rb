@@ -25,5 +25,8 @@ module Skateparks
 
     config.i18n.available_locales = %i[en el]
     config.i18n.default_locale = :en
+
+    # nil keeps canonical URLs on the request host.
+    config.x.canonical_host = nil
   end
 end
