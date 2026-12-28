@@ -86,4 +86,18 @@ class LinkComponentTest < ViewComponent::TestCase
     assert_includes html, 'text-lg'
     assert_includes html, 'font-bold'
   end
+
+  def test_renders_icon_before_title
+    render_inline(LinkComponent.new(title: @title, url: @url)) do |c|
+      c.with_icon_before { 'before' }
+    end
+
+    assert_selector 'a.inline-flex', text: /before\s+About/
+  end
+
+  def test_does_not_use_flex_layout_without_icons
+    render_inline(LinkComponent.new(title: @title, url: @url))
+
+    assert_no_selector 'a.inline-flex'
+  end
 end

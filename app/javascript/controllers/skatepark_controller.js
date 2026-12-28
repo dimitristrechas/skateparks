@@ -43,7 +43,8 @@ export default class extends Controller {
       this.map = new Map(this.containerTarget, {
         zoomDelta: 0.5,
         zoomSnap: 0.5,
-      }).setView([this.latValue, this.lngValue], 20);
+        scrollWheelZoom: false,
+      }).setView([this.latValue, this.lngValue], 15);
 
       new TileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

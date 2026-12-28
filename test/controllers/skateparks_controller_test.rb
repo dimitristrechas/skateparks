@@ -9,6 +9,12 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
     @skatepark = create(:skatepark)
   end
 
+  def test_show_links_back_to_all_skateparks
+    get skatepark_path(@skatepark)
+
+    assert_select "a[href='#{skateparks_path}']", text: 'Back to all skateparks'
+  end
+
   def test_get_index_returns_success_and_assigns_skateparks
     get skateparks_path
 
