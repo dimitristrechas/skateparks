@@ -2,7 +2,8 @@
             target: @target,
             rel: (@target == '_blank' ? 'noopener noreferrer' : nil),
             aria: (@current ? { current: 'page' } : nil),
-            class: class_names(base_classes, current_classes, @classnames) do %>
+            class: class_names(base_classes, icon_classes, current_classes, @classnames) do %>
+  <%= icon_before if icon_before? %>
   <%= @title %>
 
   <% if @target == '_blank' %>
