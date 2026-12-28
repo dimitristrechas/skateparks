@@ -68,11 +68,12 @@
       "automergeType": "pr"
     },
     {
-      "description": "Ruby major: .ruby-version, Gemfile, Dockerfile ARGs move together",
+      "description": "Ruby minor/major: hold 30 days so native gems (prism, ffi, pg) ship precompiled builds; own PR so a late gem doesn't block other updates",
       "matchDepNames": ["ruby"],
-      "matchUpdateTypes": ["major"],
-      "groupName": "Ruby (major)",
-      "groupSlug": "major-ruby"
+      "matchUpdateTypes": ["minor", "major"],
+      "minimumReleaseAge": "30 days",
+      "groupName": "Ruby (minor/major)",
+      "groupSlug": "ruby-minor-major"
     },
     {
       "description": "Node major: .nvmrc and Dockerfile ARGs move together, manual merge",
