@@ -40,6 +40,7 @@ pre-push:
     brakeman:
       run: bundle exec brakeman -q --no-pager
     bundler-audit:
-      run: bundle exec bundle-audit check --update
+      # Git sets GIT_DIR for hooks in linked worktrees, which points the advisory DB pull at this repo.
+      run: env -u GIT_DIR bundle exec bundle-audit check --update
     pnpm-audit:
       run: pnpm audit --audit-level moderate

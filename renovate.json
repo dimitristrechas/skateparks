@@ -4,6 +4,7 @@
   "timezone": "Europe/Athens",
   "schedule": ["before 10am"],
   "labels": ["dependencies"],
+  "assignees": ["dimitristrechas"],
   "prHourlyLimit": 0,
   "prConcurrentLimit": 0,
   "osvVulnerabilityAlerts": true,
