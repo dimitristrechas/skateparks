@@ -3,7 +3,7 @@ require Rails.root.join('lib/sitemap_locale_helper')
 # Set the host name for URL creation
 SitemapGenerator::Sitemap.default_host = SitemapLocaleHelper::DEFAULT_HOST
 
-SitemapGenerator::Sitemap.create do
+SitemapGenerator::Sitemap.create(include_root: false) do
   extend SitemapLocaleHelper
 
   add_localized '/'

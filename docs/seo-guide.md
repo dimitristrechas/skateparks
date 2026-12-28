@@ -370,7 +370,7 @@ Admin paths are blocked from crawling. Public admin pages still emit `index, fol
 ```ruby
 SitemapGenerator::Sitemap.default_host = 'https://www.skateparks.gr'
 
-SitemapGenerator::Sitemap.create do
+SitemapGenerator::Sitemap.create(include_root: false) do
   extend SitemapLocaleHelper
 
   add_localized '/'
@@ -397,11 +397,13 @@ Each entry includes `xhtml:link` alternates for `en`, `el`, and `x-default`. Eng
 
 | Trigger | Mechanism                                                           |
 | ------- | ------------------------------------------------------------------- |
-| Deploy  | `bin/release` runs `bundle exec rake sitemap:refresh`               |
+| Deploy  | `Procfile` web process runs `sitemap:refresh:no_ping` before boot   |
 | Weekly  | `SitemapWorker` via Sidekiq (`config/schedule.yml` — Sundays 03:00) |
-| Output  | `public/sitemap.xml.gz`                                             |
+| Output  | `public/sitemap.xml.gz` (gitignored)                                |
 
-**Worker:** `app/workers/sitemap_worker.rb` invokes `sitemap:refresh:no_ping`.
+**Worker:** `app/workers/sitemap_worker.rb` runs `config/sitemap.rb` through `SitemapGenerator::Interpreter`.
+
+**Caching:** `lib/middleware/sitemap_cache_control.rb` limits the sitemap to one hour, because `public_file_server.headers` caches other public files for a year.
 
 ### Google Search Console
 

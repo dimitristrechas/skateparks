@@ -32,6 +32,9 @@
 
 /public/assets
 
+# Generated on boot and weekly by SitemapWorker.
+/public/sitemap.xml.gz
+
 # Ignore master key for decrypting credentials and more.
 /config/master.key
 
