@@ -4,8 +4,26 @@ require Rails.root.join('lib/middleware/sitemap_cache_control')
 class SitemapCacheControlTest < ActiveSupport::TestCase
   LONG_CACHE = 'public, max-age=31556952'.freeze
 
+  def setup
+    @root = Dir.mktmpdir
+    File.write(File.join(@root, 'sitemap.xml.gz'), 'sitemap')
+  end
+
+  def teardown
+    FileUtils.remove_entry(@root)
+  end
+
   def test_shortens_cache_for_the_sitemap
     assert_equal 'public, max-age=3600', cache_control_for('/sitemap.xml.gz')
+  end
+
+  def test_shortens_cache_for_range_requests
+    app = Rack::Files.new(@root, { 'cache-control' => LONG_CACHE })
+    env = Rack::MockRequest.env_for('/sitemap.xml.gz', 'HTTP_RANGE' => 'bytes=0-3')
+    status, headers, = SitemapCacheControl.new(app).call(env)
+
+    assert_equal 206, status
+    assert_equal 'public, max-age=3600', headers['cache-control']
   end
 
   def test_keeps_cache_for_other_files

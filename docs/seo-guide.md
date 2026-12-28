@@ -397,11 +397,13 @@ Each entry includes `xhtml:link` alternates for `en`, `el`, and `x-default`. Eng
 
 | Trigger | Mechanism                                                           |
 | ------- | ------------------------------------------------------------------- |
-| Deploy  | `Procfile` web process runs `sitemap:refresh:no_ping` before boot   |
+| Deploy  | `Procfile` web process, in the background, retrying every 5 minutes |
 | Weekly  | `SitemapWorker` via Sidekiq (`config/schedule.yml` — Sundays 03:00) |
 | Output  | `public/sitemap.xml.gz` (gitignored)                                |
 
 **Worker:** `app/workers/sitemap_worker.rb` runs `config/sitemap.rb` through `SitemapGenerator::Interpreter`.
+
+**Boot refresh:** the retry loop must stay a child of the web shell. If it is detached with `( … & )`, foreman (PID 1) inherits it and shuts the container down when it finishes.
 
 **Caching:** `lib/middleware/sitemap_cache_control.rb` limits the sitemap to one hour, because `public_file_server.headers` caches other public files for a year.
 
@@ -557,7 +559,7 @@ sh scripts.sh test test/helpers/schema_helper_test.rb
 | Sitemap locale helper        | `lib/sitemap_locale_helper.rb`                                                         |
 | Sitemap config               | `config/sitemap.rb`                                                                    |
 | Sitemap worker               | `app/workers/sitemap_worker.rb`                                                        |
-| Deploy hook                  | `bin/release`                                                                          |
+| Deploy hook                  | `Procfile` (web)                                                                       |
 | robots.txt                   | `public/robots.txt`                                                                    |
 | Default OG image             | `app/assets/images/logo-og.png`                                                        |
 | Production SSL               | `config/environments/production.rb`                                                    |

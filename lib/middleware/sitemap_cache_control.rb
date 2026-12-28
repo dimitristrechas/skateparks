@@ -9,7 +9,7 @@ class SitemapCacheControl
 
   def call(env)
     status, headers, body = @app.call(env)
-    headers['cache-control'] = CACHE_CONTROL if env['PATH_INFO'] == PATH && [200, 304].include?(status)
+    headers['cache-control'] = CACHE_CONTROL if env['PATH_INFO'] == PATH && [200, 206, 304].include?(status)
     [status, headers, body]
   end
 end
