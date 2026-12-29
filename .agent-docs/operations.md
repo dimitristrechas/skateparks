@@ -8,6 +8,15 @@ Edit production secrets (requires `config/credentials/production.key` to exist):
 VISUAL="code --wait" bin/rails credentials:edit --environment production
 ```
 
+## Client IP behind Cloudflare
+
+Production traffic goes through Cloudflare, then Traefik. `lib/middleware/cloudflare_client_ip.rb` sets `request.remote_ip` from `CF-Connecting-IP`, but only when the request carries the secret that our Cloudflare zone adds. The same value must be in both places:
+
+- **Rails:** `cloudflare.origin_secret` in the production credentials.
+- **Cloudflare:** a request header transform rule on `skateparks.gr` for all incoming requests that sets the static header `X-Origin-Auth`.
+
+If the values differ or either is missing, the site still works, but `request.remote_ip` is a Cloudflare address and visitors share per-IP rate limits. The same happens briefly while the secret is being changed.
+
 ## Database version
 
 Canonical dev/test/CI database is **PostgreSQL 17** (`postgres:17-alpine` in `docker-compose.yml` and `.github/workflows/ci-cd.yml`), pinned to match production (Dokploy-managed `postgres:17`). Renovate's `allowedVersions` pin in `renovate.json` keeps it there — bump it only as part of a planned production major upgrade (new Dokploy postgres service + dump/restore, never a tag bump on the live data dir).

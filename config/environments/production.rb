@@ -1,4 +1,5 @@
 require 'active_support/core_ext/integer/time'
+require Rails.root.join('lib/middleware/cloudflare_client_ip')
 require Rails.root.join('lib/middleware/sitemap_cache_control')
 
 Rails.application.configure do
@@ -31,6 +32,10 @@ Rails.application.configure do
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
+
+  # Resolve request.remote_ip to the visitor instead of the Cloudflare edge server.
+  config.middleware.insert_before ActionDispatch::RemoteIp, CloudflareClientIp,
+                                  Rails.application.credentials.dig(:cloudflare, :origin_secret)
 
   # Skip http-to-https redirect for the health check endpoint.
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == '/healthcheck' } } }
