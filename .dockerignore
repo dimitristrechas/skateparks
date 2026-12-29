@@ -36,6 +36,9 @@
 !/app/assets/builds/.keep
 /public/assets
 
+# Ignore the locally generated sitemap; production generates its own on boot.
+/public/sitemap.xml.gz
+
 # Ignore CI, docs, and local AI tooling metadata.
 /.agent-docs/
 /.claude/

@@ -370,7 +370,7 @@ Admin paths are blocked from crawling. Public admin pages still emit `index, fol
 ```ruby
 SitemapGenerator::Sitemap.default_host = 'https://www.skateparks.gr'
 
-SitemapGenerator::Sitemap.create do
+SitemapGenerator::Sitemap.create(include_root: false) do
   extend SitemapLocaleHelper
 
   add_localized '/'
@@ -397,11 +397,17 @@ Each entry includes `xhtml:link` alternates for `en`, `el`, and `x-default`. Eng
 
 | Trigger | Mechanism                                                           |
 | ------- | ------------------------------------------------------------------- |
-| Deploy  | `bin/release` runs `bundle exec rake sitemap:refresh`               |
+| Deploy  | `Procfile` web process, in the background, retrying every 5 minutes |
 | Weekly  | `SitemapWorker` via Sidekiq (`config/schedule.yml` — Sundays 03:00) |
-| Output  | `public/sitemap.xml.gz`                                             |
+| Output  | `public/sitemap.xml.gz` (gitignored)                                |
 
-**Worker:** `app/workers/sitemap_worker.rb` invokes `sitemap:refresh:no_ping`.
+**Worker:** `app/workers/sitemap_worker.rb` runs `config/sitemap.rb` through `SitemapGenerator::Interpreter`.
+
+**Boot refresh:** the retry loop must stay a child of the web shell. If it is detached with `( … & )`, foreman (PID 1) inherits it and shuts the container down when it finishes.
+
+**Writes:** `lib/atomic_sitemap_adapter.rb` replaces the file in one step, so requests during a refresh never get a partial sitemap.
+
+**Caching:** `lib/middleware/sitemap_cache_control.rb` limits the sitemap to one hour, because `public_file_server.headers` caches other public files for a year.
 
 ### Google Search Console
 
@@ -555,7 +561,7 @@ sh scripts.sh test test/helpers/schema_helper_test.rb
 | Sitemap locale helper        | `lib/sitemap_locale_helper.rb`                                                         |
 | Sitemap config               | `config/sitemap.rb`                                                                    |
 | Sitemap worker               | `app/workers/sitemap_worker.rb`                                                        |
-| Deploy hook                  | `bin/release`                                                                          |
+| Deploy hook                  | `Procfile` (web)                                                                       |
 | robots.txt                   | `public/robots.txt`                                                                    |
 | Default OG image             | `app/assets/images/logo-og.png`                                                        |
 | Production SSL               | `config/environments/production.rb`                                                    |
