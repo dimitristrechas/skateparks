@@ -21,6 +21,18 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t('authentication.password_reset_sent'), flash[:notice]
   end
 
+  test 'should send a Greek email linking to the Greek reset page from the Greek form' do
+    user = create(:user)
+    assert_emails 1 do
+      post password_resets_url(locale: :el), params: { email_address: user.email_address }
+    end
+
+    email = ActionMailer::Base.deliveries.last
+
+    assert_equal I18n.t('passwords_mailer.subject', locale: :el), email.subject
+    assert_match(%r{/edit\?locale=el}, email.text_part.body.decoded)
+  end
+
   test 'should show generic message for non-existent email' do
     post password_resets_url, params: { email_address: 'nonexistent@example.com' }
 
