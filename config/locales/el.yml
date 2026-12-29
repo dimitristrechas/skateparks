@@ -62,6 +62,7 @@ el:
     longitude: "γεωγραφικό μήκος"
     description_el: "Περιγραφή στα Ελληνικά"
     description_en: "Περιγραφή στα Αγγλικά"
+    default_seo_title: "Skatepark %{name} | Skateparks.gr"
     meta_title_el: "Τίτλος SEO στα Ελληνικά"
     meta_title_en: "Τίτλος SEO στα Αγγλικά"
     meta_description_el: "Περιγραφή SEO στα Ελληνικά"

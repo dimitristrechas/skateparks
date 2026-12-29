@@ -78,7 +78,11 @@ Locale accessors: `meta_title_en`, `meta_title_el`, `meta_description_en`, `meta
 
 ```ruby
 def seo_title
-  meta_title.presence || "#{name} | Skateparks.gr"
+  return meta_title if meta_title.present?
+  return "#{name} | Skateparks.gr" if name.to_s.match?(/skate\s?park/i)
+
+  # Mobility.with_locale leaves I18n.locale unchanged.
+  I18n.t('skatepark.default_seo_title', name: name, locale: Mobility.locale)
 end
 
 def seo_description
@@ -93,12 +97,12 @@ def truncated_plain_description(max_length: 160)
 end
 ```
 
-| Method            | When override is blank                                   | When override is set                             |
-| ----------------- | -------------------------------------------------------- | ------------------------------------------------ |
-| `seo_title`       | `"#{name} \| Skateparks.gr"`                             | Uses `meta_title` verbatim                       |
-| `seo_description` | Truncated plain-text body (max 160 chars, word boundary) | Uses `meta_description` verbatim (no truncation) |
+| Method            | When override is blank                                                             | When override is set                             |
+| ----------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `seo_title`       | en: `{name} Skatepark \| Skateparks.gr`<br>el: `Skatepark {name} \| Skateparks.gr` | Uses `meta_title` verbatim                       |
+| `seo_description` | Truncated plain-text body (max 160 chars, word boundary)                           | Uses `meta_description` verbatim (no truncation) |
 
-Both methods resolve in the **current `I18n.locale`** via Mobility.
+Both methods resolve in the **current Mobility locale** (defaults to `I18n.locale`). Names that already contain "skatepark" keep the plain `{name} | Skateparks.gr` title.
 
 ### URL slugs
 
@@ -496,7 +500,7 @@ SEO behavior is covered by Minitest across models, controllers, and helpers.
 
 | Area                                      | File                                                   | What's tested                                         |
 | ----------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
-| `seo_title` / `seo_description` fallbacks | `test/models/skatepark_test.rb`                        | Name suffix, overrides, truncation                    |
+| `seo_title` / `seo_description` fallbacks | `test/models/skatepark_test.rb`                        | Title template, overrides, truncation                 |
 | Show page meta assigns                    | `test/controllers/skateparks_controller_test.rb`       | Default and custom EN/EL overrides                    |
 | Canonical + hreflang in HTML              | `test/controllers/skateparks_controller_test.rb`       | HTTPS canonical, all hreflang values                  |
 | Default-locale redirect                   | `test/controllers/application_controller_test.rb`      | 301 from `?locale=en` to clean URL                    |

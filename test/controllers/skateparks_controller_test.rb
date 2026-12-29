@@ -452,7 +452,7 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
   def test_get_show_sets_meta_tags
     get skatepark_path(@skatepark)
 
-    assert_equal "#{@skatepark.name} | Skateparks.gr", assigns(:title)
+    assert_equal @skatepark.seo_title, assigns(:title)
     assert_equal @skatepark.seo_description, assigns(:meta_description)
     assert_equal url_for(@skatepark.cover_image), assigns(:meta_image)
   end
@@ -529,7 +529,7 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, 'name="twitter:card" content="summary_large_image"'
-    assert_includes response.body, %(name="twitter:title" content="#{@skatepark.name} | Skateparks.gr")
+    assert_includes response.body, %(name="twitter:title" content="#{@skatepark.seo_title}")
   end
 
   def test_get_show_uses_greek_seo_overrides_with_el_locale
