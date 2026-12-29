@@ -405,6 +405,8 @@ Each entry includes `xhtml:link` alternates for `en`, `el`, and `x-default`. Eng
 
 **Boot refresh:** the retry loop must stay a child of the web shell. If it is detached with `( … & )`, foreman (PID 1) inherits it and shuts the container down when it finishes.
 
+**Writes:** `lib/atomic_sitemap_adapter.rb` replaces the file in one step, so requests during a refresh never get a partial sitemap.
+
 **Caching:** `lib/middleware/sitemap_cache_control.rb` limits the sitemap to one hour, because `public_file_server.headers` caches other public files for a year.
 
 ### Google Search Console
