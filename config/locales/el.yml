@@ -75,6 +75,14 @@ el:
     video_indicators: "Δείκτες βίντεο"
   skateparks:
     not_found: "Δεν βρέθηκε αυτό το skatepark. Μπορεί να έχει αφαιρεθεί ή ο σύνδεσμος να είναι παλιός."
+    not_found_title: "Το skatepark δεν βρέθηκε"
+    index:
+      heading: "Όλα τα skateparks στην Ελλάδα & τον κόσμο"
+      title: "Όλα τα skateparks στην Ελλάδα & τον κόσμο | Skateparks.gr"
+      meta_description: "Δες όλα τα skateparks του καταλόγου μας και φίλτραρε ανά χώρα, πόλη ή απόσταση. Φωτογραφίες, περιγραφές και χάρτης για κάθε πάρκο."
+      location_heading: "Skateparks: %{location}"
+      location_title: "Skateparks %{location} | Skateparks.gr"
+      location_meta_description: "Skateparks %{location}: φωτογραφίες, περιγραφές και χάρτης για κάθε πάρκο."
     video_suggestion:
       cta: "Πρότεινε βίντεο"
       dialog_title: "Πρότεινε βίντεο"

@@ -2,6 +2,7 @@ class SkateparksController < ApplicationController
   include SkateparkDistanceFiltering
   include SkateparkVisitTracking
   include SkateparkCityFiltering
+  include SkateparkIndexMetadata
 
   before_action :set_skatepark, only: %i[show]
 
@@ -9,6 +10,7 @@ class SkateparksController < ApplicationController
     @skateparks = filtered_skateparks.page(params[:page])
     @countries = cached_countries
     @cities = cities_for_country
+    set_index_metadata
   end
 
   def show
@@ -39,7 +41,13 @@ class SkateparksController < ApplicationController
 
     redirect_to canonical_skatepark_path, status: :moved_permanently
   rescue ActiveRecord::RecordNotFound, ArgumentError
-    redirect_to root_path, alert: t('skateparks.not_found')
+    render_skatepark_not_found
+  end
+
+  def render_skatepark_not_found
+    @title = t('skateparks.not_found_title')
+    @meta_description = t('skateparks.not_found')
+    render :not_found, status: :not_found, formats: :html
   end
 
   def canonical_skatepark_path

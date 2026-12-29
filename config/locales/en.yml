@@ -72,6 +72,14 @@ en:
     video_indicators: "Video indicators"
   skateparks:
     not_found: "That skatepark could not be found. It may have been removed or the link is out of date."
+    not_found_title: "Skatepark not found"
+    index:
+      heading: "All skateparks in Greece & worldwide"
+      title: "All Skateparks in Greece & Worldwide | Skateparks.gr"
+      meta_description: "Browse every skatepark in our directory and filter by country, city or distance. See photos, descriptions and maps for each park."
+      location_heading: "Skateparks in %{location}"
+      location_title: "Skateparks in %{location} | Skateparks.gr"
+      location_meta_description: "Skateparks in %{location}: see photos, descriptions and maps for each park."
     video_suggestion:
       cta: "Suggest a video"
       dialog_title: "Suggest a video"

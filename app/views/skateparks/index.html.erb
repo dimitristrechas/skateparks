@@ -1,4 +1,6 @@
 <div id="skateparks">
+  <h1 class="mb-8 text-center text-lg font-bold sm:text-3xl"><%= @heading %></h1>
+
   <%= render "skatepark_filters", countries: @countries, cities: @cities %>
 
   <% if @skateparks.total_pages > 1 %>

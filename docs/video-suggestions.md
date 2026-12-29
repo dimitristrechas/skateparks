@@ -251,5 +251,5 @@ See [minitest-implementation.md](minitest-implementation.md) for general test co
 ## Operational notes
 
 - **Homepage caches** — Activating or deactivating videos clears `Skatepark.homepage_latest_cache_key` and `homepage_popular_cache_key` when the active status changes.
-- **Stale skatepark URLs** — `SkateparksController#set_skatepark` redirects to the homepage with `skateparks.not_found` when the slug/id does not match a published park (same behavior applies indirectly when suggestion targets are invalid).
+- **Stale skatepark URLs** — `SkateparksController#set_skatepark` renders a 404 page with `skateparks.not_found` when the slug/id does not match a published park (same behavior applies indirectly when suggestion targets are invalid).
 - **Admin skatepark picker** — The reassign dialog searches published skateparks by name via `GET /admin/skateparks/search`, capped at 20 results, so it scales past a simple dropdown.

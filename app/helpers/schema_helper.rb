@@ -8,7 +8,7 @@ module SchemaHelper
     when 'skateparks#show'
       schemas << skatepark_schema(skatepark) if skatepark
     when 'skateparks#index'
-      schemas << collection_page_schema(skateparks)
+      schemas << collection_page_schema(skateparks, title: title, meta_description: meta_description)
     else
       schemas << webpage_schema(title: title, meta_description: meta_description, meta_image: meta_image)
     end
@@ -106,13 +106,13 @@ module SchemaHelper
     address.compact_blank
   end
 
-  def collection_page_schema(skateparks)
+  def collection_page_schema(skateparks, title: nil, meta_description: nil)
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       '@id': skateparks_url(**canonical_url_options),
-      name: 'Skateparks',
-      description: t('application.meta_description'),
+      name: title.presence || 'Skateparks',
+      description: meta_description.presence || t('application.meta_description'),
       url: skateparks_url(**canonical_url_options),
       isPartOf: {
         '@id': "#{root_url(**canonical_url_options)}#website",

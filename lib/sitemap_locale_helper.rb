@@ -7,12 +7,18 @@ module SitemapLocaleHelper
     end
     alternates << { href: localized_url(path, locale: I18n.default_locale), lang: 'x-default' }
 
-    add path, options.merge(alternates: alternates)
+    I18n.available_locales.each do |locale|
+      add localized_path(path, locale: locale), options.merge(alternates: alternates)
+    end
   end
 
   def localized_url(path, locale:)
-    return "#{DEFAULT_HOST}#{path}" if locale.to_sym == I18n.default_locale
+    "#{DEFAULT_HOST}#{localized_path(path, locale: locale)}"
+  end
 
-    "#{DEFAULT_HOST}#{path}?locale=#{locale}"
+  def localized_path(path, locale:)
+    return path if locale.to_sym == I18n.default_locale
+
+    "#{path}?locale=#{locale}"
   end
 end
