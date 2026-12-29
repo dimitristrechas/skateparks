@@ -431,22 +431,20 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def test_get_show_redirects_to_homepage_for_draft_skatepark
+  def test_get_show_returns_not_found_for_draft_skatepark
     draft_skatepark = create(:skatepark, :draft)
 
     get skatepark_path(draft_skatepark)
 
-    assert_redirected_to root_path
-    assert_equal I18n.t('skateparks.not_found'), flash[:alert]
+    assert_skatepark_not_found
   end
 
-  def test_get_show_redirects_to_homepage_for_archived_skatepark
+  def test_get_show_returns_not_found_for_archived_skatepark
     archived_skatepark = create(:skatepark, :archived)
 
     get skatepark_path(archived_skatepark)
 
-    assert_redirected_to root_path
-    assert_equal I18n.t('skateparks.not_found'), flash[:alert]
+    assert_skatepark_not_found
   end
 
   def test_get_show_sets_meta_tags
@@ -574,17 +572,16 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
     get skateparks_path(locale: :el)
 
     assert_response :success
-    english_description = CGI.escapeHTML(I18n.t('application.meta_description', locale: :en))
+    english_description = CGI.escapeHTML(I18n.t('skateparks.index.meta_description', locale: :en))
 
     assert_includes response.body, %(property="og:description" content="#{english_description}")
     assert_includes response.body, 'property="og:locale" content="en_US"'
   end
 
-  def test_get_show_redirects_to_homepage_when_skatepark_not_found
+  def test_get_show_returns_not_found_when_skatepark_missing
     get skatepark_path('nonexistent-id')
 
-    assert_redirected_to root_path
-    assert_equal I18n.t('skateparks.not_found'), flash[:alert]
+    assert_skatepark_not_found
   end
 
   def test_get_show_redirects_stale_slug_to_canonical_url
@@ -727,6 +724,34 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'disabled'
   end
 
+  def test_get_index_has_its_own_title_description_and_heading
+    get skateparks_path
+
+    assert_select 'title', 'All Skateparks in Greece & Worldwide | Skateparks.gr'
+    assert_select 'h1', 'All skateparks in Greece & worldwide'
+    assert_equal I18n.t('skateparks.index.meta_description'), assigns(:meta_description)
+  end
+
+  def test_get_index_metadata_names_the_filtered_country
+    get skateparks_path(country_code: 'GR')
+
+    assert_select 'title', 'Skateparks in Greece | Skateparks.gr'
+    assert_select 'h1', 'Skateparks in Greece'
+  end
+
+  def test_get_index_metadata_names_the_filtered_city_with_english_social_title
+    get skateparks_path(country_code: 'GR', city_id: 264_371, locale: :el)
+
+    assert_select 'title', 'Skateparks Αθήνα, Ελλάδα | Skateparks.gr'
+    assert_select 'meta[property="og:title"][content=?]', 'Skateparks in Athens, Greece | Skateparks.gr'
+  end
+
+  def test_get_index_metadata_ignores_unknown_locations
+    get skateparks_path(country_code: 'ZZ', city_id: '1')
+
+    assert_equal I18n.t('skateparks.index.title'), assigns(:title)
+  end
+
   def test_get_index_returns_success_with_invalid_country_code
     get skateparks_path(country_code: 'ZZ')
 
@@ -862,6 +887,13 @@ class SkateparksControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def assert_skatepark_not_found
+    assert_response :not_found
+    assert_select 'h1', I18n.t('skateparks.not_found_title')
+    assert_select 'meta[name="robots"][content="noindex"]'
+    assert_select "main a[href='#{skateparks_path}']"
+  end
 
   def get_on_apex_host(path)
     Rails.configuration.x.stubs(:canonical_host).returns('www.skateparks.gr')

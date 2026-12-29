@@ -13,7 +13,7 @@ class SitemapLocaleHelperTest < ActiveSupport::TestCase
                  localized_url('/skateparks/1-test', locale: :el)
   end
 
-  def test_add_localized_builds_hreflang_alternates
+  def test_add_localized_adds_each_locale_with_all_alternates
     added = []
     define_singleton_method(:add) do |path, options|
       added << [path, options]
@@ -21,14 +21,15 @@ class SitemapLocaleHelperTest < ActiveSupport::TestCase
 
     add_localized '/about'
 
-    assert_equal 1, added.size
-    path, options = added.first
-
-    assert_equal '/about', path
-    assert_equal [
+    alternates = [
       { href: 'https://www.skateparks.gr/about', lang: 'en' },
       { href: 'https://www.skateparks.gr/about?locale=el', lang: 'el' },
       { href: 'https://www.skateparks.gr/about', lang: 'x-default' },
-    ], options[:alternates]
+    ]
+
+    assert_equal [
+      ['/about', { alternates: alternates }],
+      ['/about?locale=el', { alternates: alternates }],
+    ], added
   end
 end

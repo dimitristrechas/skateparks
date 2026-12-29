@@ -1,0 +1,11 @@
+<% content_for :meta_robot do %>
+  <meta name="robots" content="noindex">
+<% end %>
+
+<section class="flex flex-col items-center gap-6 py-12 text-center">
+  <h1 class="text-lg font-bold sm:text-3xl"><%= t("skateparks.not_found_title") %></h1>
+
+  <p><%= t("skateparks.not_found") %></p>
+
+  <%= render LinkButtonComponent.new(title: t("view_all_skateparks"), url: skateparks_path, large: true, contained: true) %>
+</section>

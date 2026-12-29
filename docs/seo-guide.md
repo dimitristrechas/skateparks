@@ -45,15 +45,15 @@ Every public page resolves metadata in this order:
 
 ## Page-by-page metadata
 
-| Page               | Controller action  | `@title`              | `@meta_description`             | `@meta_image` / social image    | JSON-LD schema                |
-| ------------------ | ------------------ | --------------------- | ------------------------------- | ------------------------------- | ----------------------------- |
-| Homepage           | `home#index`       | _(default)_           | _(default)_                     | _(unset; logo-og.png fallback)_ | `WebPage`                     |
-| Skateparks index   | `skateparks#index` | _(default)_           | _(default)_                     | _(unset; logo-og.png fallback)_ | `CollectionPage` + `ItemList` |
-| Skatepark show     | `skateparks#show`  | `skatepark.seo_title` | `skatepark.seo_description`     | Cover image URL                 | `SportsActivityLocation`      |
-| About              | `home#about`       | `t('about.title')`    | `t('about_details')`            | _(unset; logo-og.png fallback)_ | `WebPage`                     |
-| Contact            | `home#contact`     | `t('contact')`        | `t('contact_details')`          | _(unset; logo-og.png fallback)_ | `WebPage`                     |
-| Privacy            | `home#privacy`     | `t('privacy.title')`  | `t('privacy.meta_description')` | _(unset; logo-og.png fallback)_ | `WebPage`                     |
-| Admin (`/admin/*`) | various            | _(default)_           | _(default)_                     | _(unset; logo-og.png fallback)_ | `WebPage`                     |
+| Page               | Controller action  | `@title`                                           | `@meta_description`             | `@meta_image` / social image    | JSON-LD schema                |
+| ------------------ | ------------------ | -------------------------------------------------- | ------------------------------- | ------------------------------- | ----------------------------- |
+| Homepage           | `home#index`       | _(default)_                                        | _(default)_                     | _(unset; logo-og.png fallback)_ | `WebPage`                     |
+| Skateparks index   | `skateparks#index` | `skateparks.index.*` (names the filtered location) | `skateparks.index.*`            | _(unset; logo-og.png fallback)_ | `CollectionPage` + `ItemList` |
+| Skatepark show     | `skateparks#show`  | `skatepark.seo_title`                              | `skatepark.seo_description`     | Cover image URL                 | `SportsActivityLocation`      |
+| About              | `home#about`       | `t('about.title')`                                 | `t('about_details')`            | _(unset; logo-og.png fallback)_ | `WebPage`                     |
+| Contact            | `home#contact`     | `t('contact')`                                     | `t('contact_details')`          | _(unset; logo-og.png fallback)_ | `WebPage`                     |
+| Privacy            | `home#privacy`     | `t('privacy.title')`                               | `t('privacy.meta_description')` | _(unset; logo-og.png fallback)_ | `WebPage`                     |
+| Admin (`/admin/*`) | various            | _(default)_                                        | _(default)_                     | _(unset; logo-og.png fallback)_ | `WebPage`                     |
 
 Only `skateparks#show` assigns `@meta_image`; all other pages use the `social_image` fallback. `<title>` and meta description stay localized, but OG/Twitter title and description always use default-locale English copy.
 
@@ -389,7 +389,7 @@ SitemapGenerator::Sitemap.create(include_root: false) do
 end
 ```
 
-Each entry includes `xhtml:link` alternates for `en`, `el`, and `x-default`. English URLs omit the `locale` query param; Greek URLs use `?locale=el`.
+Every page has one entry per locale. Each entry includes `xhtml:link` alternates for `en`, `el`, and `x-default`. English URLs omit the `locale` query param; Greek URLs use `?locale=el`.
 
 | Included                                                  | Not included                                                        |
 | --------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -536,7 +536,7 @@ sh scripts.sh test test/helpers/schema_helper_test.rb
 
 ## Known limitations and future improvements
 
-1. **Homepage and skateparks index** use only site-wide defaults — no controller-level `@title` / `@meta_description` overrides.
+1. **Homepage** uses only site-wide defaults — no controller-level `@title` / `@meta_description` overrides.
 2. **Sitemap** omits filtered/paginated index URLs.
 3. **`contact_details`** is a minimal meta description ("Contact" / "Στοιχεία επικοινωνίας") — weak for SERP snippets.
 4. **Custom `meta_description`** overrides are not truncated or validated — long admin input can produce long SERP snippets.
