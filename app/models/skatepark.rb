@@ -106,7 +106,11 @@ class Skatepark < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def seo_title
-    meta_title.presence || "#{name} | Skateparks.gr"
+    return meta_title if meta_title.present?
+    return "#{name} | Skateparks.gr" if name.to_s.match?(/skate\s?park/i)
+
+    # Mobility.with_locale leaves I18n.locale unchanged.
+    I18n.t('skatepark.default_seo_title', name: name, locale: Mobility.locale)
   end
 
   def seo_description

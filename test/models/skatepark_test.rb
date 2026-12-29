@@ -233,11 +233,32 @@ class SkateparkTest < ActiveSupport::TestCase
     }, :marked_for_destruction?
   end
 
-  def test_seo_title_falls_back_to_name_and_site_suffix
-    skatepark = create(:skatepark, name_en: 'Bonn Park', name_el: 'Bonn Park')
+  def test_seo_title_falls_back_to_localized_template
+    skatepark = create(:skatepark, name_en: 'Ilioupoli', name_el: 'Ηλιούπολη')
 
     I18n.with_locale(:en) do
-      assert_equal 'Bonn Park | Skateparks.gr', skatepark.seo_title
+      assert_equal 'Ilioupoli Skatepark | Skateparks.gr', skatepark.seo_title
+    end
+    I18n.with_locale(:el) do
+      assert_equal 'Skatepark Ηλιούπολη | Skateparks.gr', skatepark.seo_title
+    end
+  end
+
+  def test_seo_title_template_follows_mobility_locale
+    skatepark = create(:skatepark, name_en: 'Ilioupoli', name_el: 'Ηλιούπολη')
+
+    I18n.with_locale(:el) do
+      title = Mobility.with_locale(:en) { skatepark.seo_title }
+
+      assert_equal 'Ilioupoli Skatepark | Skateparks.gr', title
+    end
+  end
+
+  def test_seo_title_does_not_repeat_skatepark
+    skatepark = create(:skatepark, name_en: 'Acharnes Skatepark')
+
+    I18n.with_locale(:en) do
+      assert_equal 'Acharnes Skatepark | Skateparks.gr', skatepark.seo_title
     end
   end
 
