@@ -17,6 +17,15 @@ Production traffic goes through Cloudflare, then Traefik. `lib/middleware/cloudf
 
 If the values differ or either is missing, the site still works, but `request.remote_ip` is a Cloudflare address and visitors share per-IP rate limits. The same happens briefly while the secret is being changed.
 
+## Production firewall
+
+The production firewall accepts ports 80 and 443 only from Cloudflare, so every domain on the server must be proxied by Cloudflare.
+
+The allowed ranges are saved in `.github/cloudflare-ips.txt`. The `Cloudflare IP ranges` workflow compares them with Cloudflare's list every Monday and fails if they differ. When it does:
+
+1. Update the sources of **both** the port 80 and port 443 rules in the hosting provider's console. Add new ranges promptly: visitors arriving through a missing range get Cloudflare 522 errors.
+2. Update `.github/cloudflare-ips.txt` to match, sorted with `LC_ALL=C sort`.
+
 ## Database version
 
 Canonical dev/test/CI database is **PostgreSQL 17** (`postgres:17-alpine` in `docker-compose.yml` and `.github/workflows/ci-cd.yml`), pinned to match production (Dokploy-managed `postgres:17`). Renovate's `allowedVersions` pin in `renovate.json` keeps it there — bump it only as part of a planned production major upgrade (new Dokploy postgres service + dump/restore, never a tag bump on the live data dir).

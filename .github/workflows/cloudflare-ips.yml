@@ -1,0 +1,28 @@
+name: Cloudflare IP ranges
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare with the ranges allowed by the production firewall
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 3 --retry-all-errors --max-time 30 https://api.cloudflare.com/client/v4/ips |
+            jq -er '.result | select((.ipv4_cidrs | length) > 0 and (.ipv6_cidrs | length) > 0) | (.ipv4_cidrs + .ipv6_cidrs)[]' |
+            LC_ALL=C sort > "$RUNNER_TEMP/current.txt"
+
+          if ! diff -u --label allowed --label current .github/cloudflare-ips.txt "$RUNNER_TEMP/current.txt"; then
+            echo "::error::Cloudflare's IP ranges changed. Update the production firewall, then .github/cloudflare-ips.txt (see .agent-docs/operations.md)."
+            exit 1
+          fi
