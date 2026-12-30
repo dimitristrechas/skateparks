@@ -1,5 +1,6 @@
 require 'active_support/core_ext/integer/time'
 require Rails.root.join('lib/middleware/cloudflare_client_ip')
+require Rails.root.join('lib/middleware/server_timing_header')
 require Rails.root.join('lib/middleware/sitemap_cache_control')
 
 Rails.application.configure do
@@ -40,8 +41,11 @@ Rails.application.configure do
   # Skip http-to-https redirect for the health check endpoint.
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == '/healthcheck' } } }
 
-  # Log to STDOUT with the current request id as a default log tag.
-  config.log_tags = [:request_id]
+  # Placed after ActionDispatch::Static so that cached assets don't carry an old timing.
+  config.middleware.insert_before Rack::Runtime, ServerTimingHeader
+
+  # Log to STDOUT, tagged with the request id and, for visitors who accepted analytics, the PostHog session.
+  config.log_tags = [:request_id, ->(request) { PosthogSession.log_tag(request) }]
   config.logger   = ActiveSupport::TaggedLogging.logger($stdout)
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!)
