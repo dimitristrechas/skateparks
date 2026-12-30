@@ -2,7 +2,7 @@
 
 **Local:** [Docker](#docker) · [Versions](#pinned-versions) · [Secrets](#environment-files-and-credentials) · [Git hooks](#git-hooks) · [Troubleshooting](#troubleshooting)
 **Delivery:** [CI/CD](#cicd) · [Renovate](#renovate)
-**Production:** [Roll back](#roll-back-a-deploy) · [Restore the database](#restore-the-database-from-a-backup) · [Email](#email) · [Client IP](#client-ip-behind-cloudflare) · [Firewall](#firewall)
+**Production:** [Roll back](#roll-back-a-deploy) · [Restore the database](#restore-the-database-from-a-backup) · [Email](#email) · [Client IP](#client-ip-behind-cloudflare) · [Firewall](#firewall) · [Request logs](#match-request-logs-to-posthog-sessions)
 
 ## Docker
 
@@ -143,3 +143,9 @@ The `Cloudflare IP ranges` workflow compares `.github/cloudflare-ips.txt` with C
 
 1. Update the sources of **both** the port 80 and port 443 rules in the hosting provider's console. Add new ranges promptly: visitors arriving through a missing range get Cloudflare 522 errors.
 2. Update `.github/cloudflare-ips.txt` to match, sorted with `LC_ALL=C sort`.
+
+### Match request logs to PostHog sessions
+
+Production request logs carry a `posthog_session=<id>` tag when the visitor accepted analytics. Copy the session ID from PostHog and search for it in Dokploy → `web` → Logs.
+
+The first request of a new session has no tag, because PostHog creates the session after that page loads. For those, compare the time to first byte with the response's `Server-Timing: app;dur=<ms>` header: the difference is network, Cloudflare, Traefik or Puma queueing.
