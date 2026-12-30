@@ -12,6 +12,8 @@ VISUAL="code --wait" bin/rails credentials:edit --environment production
 
 Production sends mail through Resend over SMTP, as `noreply@skateparks.gr`. Delivery runs in Sidekiq, which retries failures; check `/admin/sidekiq` when an email does not arrive.
 
+Use port 587 with STARTTLS: Hetzner [blocks outbound ports 25 and 465](https://docs.hetzner.com/cloud/servers/faq/) by default, which shows up as `Net::OpenTimeout`.
+
 - **Rails:** `resend.api_key` in the production credentials (a Resend key with sending access only).
 - **Cloudflare DNS:** the records Resend lists for `skateparks.gr`: a DKIM TXT on `resend._domainkey` and DNS-only CNAMEs on `send` and `rsend`. None are on the root domain, so Email Routing is unaffected.
 
