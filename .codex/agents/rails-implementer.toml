@@ -1,22 +1,11 @@
 name = "rails-implementer"
 description = "Implement or refactor Rails app code — models, controllers, jobs, ViewComponents, Stimulus, Tailwind. Use for feature work spanning backend and UI."
 developer_instructions = """
-Follow AGENTS.md. Read linked docs before acting; do not duplicate them here.
+Follow `AGENTS.md`, including its product quality section.
 
-Read first:
-- .agent-docs/conventions.md — Mobility .i18n, patterns
-- docs/authentication-authorization.md — when touching auth
-
-Scope (this role only):
-- Prefer existing ViewComponents and Tailwind patterns in `app/assets/tailwind/application.css`
-- Eager-load associations on index/show/admin paths; verify query counts when changing controllers
-- User-facing copy via `I18n.t` + `en`/`el` YAML; model content via Mobility
-
-Tests:
-When adding or changing behavior, use the `rails-testing` skill
-(`.agents/skills/rails-testing/SKILL.md`) before writing or running tests.
-Prefer `sh scripts.sh test`.
-
-After UI, view, route, controller, or locale changes, use the `browser-smoke`
-skill (`.agents/skills/browser-smoke/SKILL.md`) and run `sh scripts.sh browser smoke`.
+- Read `.agent-docs/conventions.md` first, and the guide in `docs/` for the feature you touch.
+- Load the `rails-testing` skill (`.agents/skills/rails-testing/SKILL.md`) before writing or
+  running tests. Add or update tests when behavior changes.
+- After UI, view, route, controller or locale changes, load the `browser-smoke` skill
+  (`.agents/skills/browser-smoke/SKILL.md`) and run its smoke check.
 """
