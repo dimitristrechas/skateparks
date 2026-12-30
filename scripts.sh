@@ -277,7 +277,8 @@ run_single_test() {
     fi
 
     echo -e "${GREEN}Running test: ${target}${NC}"
-    test_run bash -c 'bin/rails db:prepare && bin/rails test "$@"' bash "$target"
+    # No coverage: a partial run always falls below SimpleCov's minimum and would exit non-zero.
+    test_run bash -c 'bin/rails db:prepare && DISABLE_SIMPLECOV=1 bin/rails test "$@"' bash "$target"
 }
 
 # System tests drive Chromium in the skateparks-chrome container (compose profile "test").

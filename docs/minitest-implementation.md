@@ -5,7 +5,7 @@ Minitest with FactoryBot and Mocha. Tests run in Docker through `scripts.sh`, ne
 ```bash
 sh scripts.sh test                             # all except system tests, with coverage
 sh scripts.sh test --fast                      # all except system tests, no coverage
-sh scripts.sh test test/models/foo_test.rb:42  # one file or line
+sh scripts.sh test test/models/foo_test.rb:42  # one file, folder or line, no coverage
 sh scripts.sh test --system [path]             # system tests
 ```
 
@@ -25,8 +25,6 @@ See [commands](../.agent-docs/commands.md) for changed-file runs and running a t
 | Library     | `test/lib/`         | `ActiveSupport::TestCase`                                               |
 | Channels    | `test/channels/`    | `ActionCable::Connection::TestCase` or `ActionCable::Channel::TestCase` |
 | System      | `test/system/`      | `ApplicationSystemTestCase`                                             |
-
-CI does not run `test/lib/`, so run those tests locally.
 
 ## Conventions
 
