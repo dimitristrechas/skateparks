@@ -8,7 +8,7 @@
 # Tests (each run uses a disposable container and prepares the test database)
 sh scripts.sh test                            # all except system tests, with coverage
 sh scripts.sh test --fast                     # all except system tests, no coverage
-sh scripts.sh test test/models/foo_test.rb:42 # one file or line
+sh scripts.sh test test/models/foo_test.rb:42 # one file, folder or line, no coverage
 sh scripts.sh test --system [path]            # Capybara system tests in Chromium
 sh scripts.sh test-changed [--base main]      # tests mapped from changed files
 

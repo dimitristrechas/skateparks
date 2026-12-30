@@ -60,15 +60,15 @@ Lefthook (`lefthook.yml`) runs these on changed files:
 
 `.github/workflows/ci-cd.yml` runs on PRs and on pushes to `main`:
 
-| Job                | Runs                                                                            |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `workflow-lint`    | actionlint, hadolint                                                            |
-| `test`             | Tests, then system tests. `test/lib` is **not** in its list of test directories |
-| `rubocop-brakeman` | Zeitwerk, RuboCop, Brakeman, bundle-audit                                       |
-| `herb-prettier`    | Prettier, Herb lint and format, `pnpm audit --audit-level moderate`             |
-| `docker-validate`  | PRs only: builds the `linux/arm64` production image                             |
-| `docker-publish`   | `main` only: publishes the image to GHCR as `:latest` and `:sha-<short>`        |
-| `deploy`           | `main` only: triggers the Dokploy webhook                                       |
+| Job                | Runs                                                                              |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `workflow-lint`    | actionlint, hadolint                                                              |
+| `test`             | Tests, then system tests. New directories under `test/` must be added to its list |
+| `rubocop-brakeman` | Zeitwerk, RuboCop, Brakeman, bundle-audit                                         |
+| `herb-prettier`    | Prettier, Herb lint and format, `pnpm audit --audit-level moderate`               |
+| `docker-validate`  | PRs only: builds the `linux/arm64` production image                               |
+| `docker-publish`   | `main` only: publishes the image to GHCR as `:latest` and `:sha-<short>`          |
+| `deploy`           | `main` only: triggers the Dokploy webhook                                         |
 
 The first four must pass before the image jobs run. Changes to only `docs/` or Markdown files skip this workflow; `markdown.yml` checks Markdown with Prettier.
 
