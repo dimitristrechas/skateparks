@@ -1,226 +1,145 @@
-# Operations & Troubleshooting
+# Operations
 
-## Production credentials
+**Local:** [Docker](#docker) · [Versions](#pinned-versions) · [Secrets](#environment-files-and-credentials) · [Git hooks](#git-hooks) · [Troubleshooting](#troubleshooting)
+**Delivery:** [CI/CD](#cicd) · [Renovate](#renovate)
+**Production:** [Roll back](#roll-back-a-deploy) · [Restore the database](#restore-the-database-from-a-backup) · [Email](#email) · [Client IP](#client-ip-behind-cloudflare) · [Firewall](#firewall)
 
-Edit production secrets (requires `config/credentials/production.key` to exist):
+## Docker
+
+One compose stack, `docker-compose.yml`. Container names match service names.
+
+| Service             | Purpose                                                                | Host port |
+| ------------------- | ---------------------------------------------------------------------- | --------- |
+| `skateparks-web`    | Development server (`foreman`: web, Tailwind watch, Sidekiq)           | 3002      |
+| `skateparks-db`     | PostgreSQL with `skateparks_development` and `skateparks_test`         | 5434      |
+| `skateparks-redis`  | Redis, logical DB `/1` for development and `/2` for test               | 6379      |
+| `skateparks-chrome` | Chromium for system tests (profile `test`, started by `test --system`) | none      |
+
+- Tests have no long-running service. Each run starts a disposable container from the `skateparks-dev` image with `RAILS_ENV=test` and `.env.test`.
+- The code is volume-mounted, so changes apply without a rebuild. Gems with native extensions need `sh scripts.sh dev rebuild --force`.
+- `Dockerfile` is the production image (multi-stage, non-root). `Dockerfile.development` serves development and tests.
+
+## Pinned versions
+
+- **PostgreSQL:** `docker-compose.yml` and CI use the exact tag that runs in production. For a minor update, set the same tag in Dokploy and redeploy it before merging the Renovate PR. Renovate never proposes a major: that needs a new Dokploy service with dump and restore, never a tag bump on the live data directory.
+- **Node:** pinned in `.nvmrc`. `scripts.sh` puts that version on `PATH` even in non-interactive shells, and `pnpm install` fails on older majors.
+- **Ruby:** pinned in `.ruby-version`.
+
+`test/lib/version_sync_test.rb` checks that the Dockerfiles match the Node and Ruby pins, and that the Gemfile matches the Ruby one.
+
+## Environment files and credentials
+
+Never commit `.env`, `.env.test` or `config/credentials/*.key`. The [README](../README.md#set-up-the-development-environment) explains how to create them.
+
+Edit production secrets (needs `config/credentials/production.key`):
 
 ```bash
 VISUAL="code --wait" bin/rails credentials:edit --environment production
 ```
 
-## Production email
+## Git hooks
 
-Production sends mail through Resend over SMTP, as `noreply@skateparks.gr`. Delivery runs in Sidekiq, which retries failures; check `/admin/sidekiq` when an email does not arrive.
+Lefthook (`lefthook.yml`) runs these on changed files:
 
-Use port 587 with STARTTLS: Hetzner [blocks outbound ports 25 and 465](https://docs.hetzner.com/cloud/servers/faq/) by default, which shows up as `Net::OpenTimeout`.
-
-- **Rails:** `resend.api_key` in the production credentials (a Resend key with sending access only).
-- **Cloudflare DNS:** the records Resend lists for `skateparks.gr`: a DKIM TXT on `resend._domainkey` and DNS-only CNAMEs on `send` and `rsend`. None are on the root domain, so Email Routing is unaffected.
-
-## Client IP behind Cloudflare
-
-Production traffic goes through Cloudflare, then Traefik. `lib/middleware/cloudflare_client_ip.rb` sets `request.remote_ip` from `CF-Connecting-IP`, but only when the request carries the secret that our Cloudflare zone adds. The same value must be in both places:
-
-- **Rails:** `cloudflare.origin_secret` in the production credentials.
-- **Cloudflare:** a request header transform rule on `skateparks.gr` for all incoming requests that sets the static header `X-Origin-Auth`.
-
-If the values differ or either is missing, the site still works, but `request.remote_ip` is a Cloudflare address and visitors share per-IP rate limits. The same happens briefly while the secret is being changed.
-
-## Production firewall
-
-The production firewall accepts ports 80 and 443 only from Cloudflare, so every domain on the server must be proxied by Cloudflare.
-
-The allowed ranges are saved in `.github/cloudflare-ips.txt`. The `Cloudflare IP ranges` workflow compares them with Cloudflare's list every Monday and fails if they differ. When it does:
-
-1. Update the sources of **both** the port 80 and port 443 rules in the hosting provider's console. Add new ranges promptly: visitors arriving through a missing range get Cloudflare 522 errors.
-2. Update `.github/cloudflare-ips.txt` to match, sorted with `LC_ALL=C sort`.
-
-## Database version
-
-Canonical dev/test/CI database is **PostgreSQL 17** (`postgres:17-alpine` in `docker-compose.yml` and `.github/workflows/ci-cd.yml`), pinned to match production (Dokploy-managed `postgres:17`). Renovate's `allowedVersions` pin in `renovate.json` keeps it there — bump it only as part of a planned production major upgrade (new Dokploy postgres service + dump/restore, never a tag bump on the live data dir).
-
-Inspect the running instance:
-
-```bash
-docker compose exec skateparks-db psql -U root -c "SELECT version();"
-```
-
-## Node version
-
-Node is pinned in `.nvmrc` (CI and the Dockerfiles must match; `test/lib/version_sync_test.rb` enforces it). `package.json` declares `engines.node >= 26` and `pnpm-workspace.yaml` sets `engineStrict: true`, so `pnpm install` fails with a clear error under older Node. Interactive shells switch automatically through the nvm `.nvmrc` hook; `scripts.sh` also prepends the matching nvm `bin` directory, so lint/format commands use the pinned version even in non-interactive shells (IDEs, agents).
-
-## Docker architecture
-
-One compose stack (`docker-compose.yml`, project `skateparks`):
-
-| Service             | Container           | Purpose                                                                         | Host port |
-| ------------------- | ------------------- | ------------------------------------------------------------------------------- | --------- |
-| `skateparks-db`     | `skateparks-db`     | PostgreSQL — hosts `skateparks_development` and `skateparks_test`               | 5434      |
-| `skateparks-redis`  | `skateparks-redis`  | Redis — logical DB `/1` (dev) and `/2` (test)                                   | 6379      |
-| `skateparks-web`    | `skateparks-web`    | Development server (`foreman`: web + Tailwind watch + Sidekiq)                  | 3002      |
-| `skateparks-chrome` | `skateparks-chrome` | Selenium Chromium for system tests (profile `test`, started by `test --system`) | —         |
-
-Tests do **not** use a long-running web service. `sh scripts.sh test` starts a disposable container from the same `skateparks-dev` image with `RAILS_ENV=test` and the values from `.env.test`, then removes it. This keeps test runs isolated without a second always-on stack.
-
-Codebase is volume-mounted — code changes apply immediately without rebuilds.
-
-## Dockerfiles
-
-| File                     | Purpose                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `Dockerfile`             | Production — multi-stage, non-root user, `foreman start`                       |
-| `Dockerfile.development` | Development and tests — `ENTRYPOINT docker-entrypoint`, `foreman Procfile.dev` |
-
-## Migrating from the two-stack setup
-
-The old `docker-compose.development.yml` / `docker-compose.test.yml` stacks are gone. Existing containers are not reused because they are renamed, so remove them once before the first `dev up` (host ports 5434/6379/3002 would otherwise conflict):
-
-```bash
-docker rm -f rails-app postgres-17 skateparks-redis rails-app-test postgres-17-test skateparks-redis-test
-docker volume rm skateparks-test_postgres_data_test skateparks-test_app-storage 2>/dev/null
-```
-
-Update `.env.test` to point at the shared services: `PGPORT=5432`, `POSTGRES_HOST=skateparks-db`, `POSTGRES_DB=skateparks_test`, `REDIS_URL=redis://skateparks-redis:6379/2`.
-
-The development volumes (`skateparks_postgres_data`, `skateparks_app-storage`, `skateparks_redis_data`) are reused, so development data survives. The test database is recreated on the shared Postgres by `sh scripts.sh test-server up` (or automatically by `sh scripts.sh test`).
-
-When adding gems requiring native extensions, rebuild the image:
-
-```bash
-sh scripts.sh dev rebuild --force
-# or
-docker compose build skateparks-web
-```
-
-## Fresh environment setup
-
-```bash
-git clone https://github.com/dimitristrechas/skateparks.git
-cd skateparks
-# Get key files from team: config/credentials/development.key, test.key, production.key
-cp .env.example .env && cp .env.test.example .env.test
-# Fill in .env and .env.test (RAILS_MASTER_KEY = contents of dev.key / test.key)
-bundle install && npm install -g corepack && corepack enable && pnpm install
-lefthook install
-sh scripts.sh dev up
-sh scripts.sh test-server up   # create/prepare the test database (optional; test runs do this too)
-```
-
-## Environment files
-
-- `.env` — development environment variables
-- `.env.test` — test environment variables
-- `config/credentials/development.key` — dev master key (gitignored)
-- `config/credentials/test.key` — test master key (gitignored)
-- `config/credentials/production.key` — production master key (gitignored)
-
-Never commit `.env`, `.env.test`, or `*.key` files.
-
-## MCP tokens
-
-Export from a file sourced by **every** shell, not just interactive ones. On zsh that means `~/.zshenv` (or a helper it sources); `~/.zshrc` is skipped by `zsh -c`, by non-interactive scripts, and by MCP servers spawned without a login shell — which is how the Linear MCP silently disappears from an agent's tool list.
-
-```bash
-export GITHUB_MCP_TOKEN=<your-token>
-export LINEAR_MCP_TOKEN=<your-token>
-export CONTEXT7_API_KEY=<your-token>
-export DOKPLOY_URL=<dokploy-base-url> # base URL only, no /api
-export DOKPLOY_API_KEY=<your-token> # Dokploy Settings → API/CLI
-```
-
-Verify before blaming the config — an unset variable and a wrong URL fail the same way:
-
-```bash
-zsh -c 'test -n "$LINEAR_MCP_TOKEN" && echo ok || echo unset'
-```
-
-Auth shapes differ per server: Linear's MCP endpoint (`https://mcp.linear.app/mcp`) wants `Authorization: Bearer <linear-api-key>` and returns 401 without the prefix; the Linear GraphQL API at `api.linear.app` wants the bare key and rejects the `Bearer` prefix.
-
-Apps launched from the Dock/Spotlight inherit neither `~/.zshenv` nor `~/.zshrc`, so they need `launchctl setenv LINEAR_MCP_TOKEN "$(zsh -ic 'print -r -- $LINEAR_MCP_TOKEN')"` (or launch the app from a terminal). Restart the agent session after changing the environment so MCP servers are respawned with it.
-
-## CI/CD pipeline
-
-Seven jobs in `.github/workflows/ci-cd.yml`:
-
-1. **workflow-lint** — `actionlint` plus `hadolint` for `Dockerfile` and `Dockerfile.development`
-2. **test** — `bundle install` → conditional `pnpm install` → `db:create + schema:load` → conditional `assets:precompile` → `bin/rails test` across the test directories
-3. **rubocop-brakeman** — `rails zeitwerk:check` + `rubocop --force-exclusion` + `brakeman -q --no-pager` + `bundle-audit check --update`
-4. **herb-prettier** — `prettier:check` + `herb:lint` + `herb:format:check` + `pnpm audit --audit-level moderate`
-5. **docker-validate** — PR-only `linux/arm64` application image build validation
-6. **docker-publish** — push-to-`main` GHCR image build and publish
-7. **deploy** — push-to-`main` Dokploy webhook trigger
-
-The verification jobs (`workflow-lint`, `test`, `rubocop-brakeman`, `herb-prettier`) must pass before image validation or publish runs.
-
-## Rollback (manual)
-
-`.github/workflows/rollback.yml` (manual `workflow_dispatch` only) rolls production back to a target commit: it re-tags the existing `sha-<short>` image as `:latest`, reverses migrations applied after the target via the `ops-rollback-migrations` Dokploy schedule (auto-created on first use), re-triggers the Dokploy webhook, and polls `/healthcheck`. Empty `sha` input defaults to the previous successful Dokploy deployment. Requires the `DOKPLOY_API_KEY` and `DOKPLOY_WEBHOOK_KEY` repository secrets (Settings → Secrets and variables → Actions); the schedule executes `db:migrate:down` inside the running production container. GHCR keeps ~10 recent publishes (`cleanup-ghcr.yml`), which bounds how far back a rollback can reach.
-
-## Renovate (dependency updates)
-
-Self-hosted Renovate runs via `.github/workflows/renovate.yml` on a daily cron (`0 0 * * *`, 00:00 UTC), plus manual `workflow_dispatch`. GitHub Actions may delay scheduled runs by several hours, so avoid narrow `schedule` windows in `renovate.json` (e.g. `schedule:weekly` means Monday before 4am and never matched). Regular updates only open before 10am Athens time; lock file maintenance runs on Mondays (any hour, Athens time) and is what updates transitive dependencies, which Renovate's OSV alerts do not cover. Configuration: `.github/renovate-config.json5` (runner settings) and `renovate.json` (package rules).
-
-PR strategy: one grouped PR for all non-major updates, plus separate grouped PRs for major updates by ecosystem (Ruby, npm, GitHub Actions, Docker). `prHourlyLimit` is disabled so a scheduled run can open every group in one pass. Use the Dependency Dashboard issue to force rate-limited or pending branches if needed.
-
-**One-time GitHub setup** (repository Settings):
-
-1. Create a private GitHub App at https://github.com/settings/apps/new with the webhook disabled, so Renovate's commits and PRs are authored by `<app-name>[bot]`. Repository permissions: read for Administration and Dependabot alerts; read and write for Checks, Commit statuses, Contents, Issues, Pull requests and Workflows. Install it on this repository only.
-2. Add repository variable `RENOVATE_APP_CLIENT_ID` (the app's client ID) and secret `RENOVATE_APP_PRIVATE_KEY` (contents of a generated `.pem` key) under Settings → Secrets and variables → Actions. The workflow exchanges them for a short-lived installation token on each run.
-3. Enable **Allow GitHub Actions to create and approve pull requests** (Settings → Actions → General → Workflow permissions).
-
-After merge, trigger the Renovate workflow manually once to verify before the next scheduled run.
-
-**Troubleshooting:** the workflow stays green when a branch fails; check the "Errored" section of the Dependency Dashboard. To see why, run the workflow manually with `logLevel=debug`, `dryRun` and `ignoreSchedule`.
-
-`.github/workflows/audit.yml` runs `bundle-audit` and `pnpm audit` against `main` daily, so new advisories show up before they block a PR.
-
-## Pre-commit hooks (Lefthook)
-
-Hooks defined in `lefthook.yml`:
-
-**pre-commit** (auto-fix, priority 1):
-
-- `prettier --write` on changed JS/TS/CSS/JSON/Markdown
-- `herb --format` + `herb --lint --fix` on changed ERB
-- `rubocop -A` on changed Ruby
-
-**pre-commit** (check, priority 2 — runs after fixes):
-
-- Re-runs Herb lint and RuboCop on changed ERB/Ruby (Prettier is not re-checked)
-
-**pre-push**:
-
-- `brakeman -q --no-pager` security scan
-- `bundle exec bundle-audit check --update` gem vulnerability scan
-- `pnpm audit --audit-level moderate` JS vulnerability scan
-
-If a pre-commit hook fails, the commit is blocked. Run `sh scripts.sh lint --fix` or see [commands.md](commands.md).
+- **pre-commit:** auto-fixes with Prettier, Herb and RuboCop, then re-checks Herb and RuboCop. A failure blocks the commit.
+- **pre-push:** Brakeman, bundle-audit and `pnpm audit`, on the whole project.
 
 ## Troubleshooting
 
-**Container won't start**: Check `docker compose logs skateparks-web` for errors.
+| Problem                            | Try                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| Container won't start              | `docker compose logs skateparks-web`                                      |
+| Database connection refused        | `docker compose ps`: `skateparks-db` must be healthy                      |
+| Tests fail with database errors    | `sh scripts.sh test-server schema-load`                                   |
+| A new gem is not picked up         | `sh scripts.sh dev rebuild --force`                                       |
+| Permission errors on the volume    | Check `CODEBASE_VOLUME` in `.env`                                         |
+| `scripts.sh` fails on WSL          | CRLF line endings: `sudo apt-get install dos2unix && dos2unix scripts.sh` |
+| MCP server missing from an AI tool | See [MCP tokens](ai-tooling.md#tokens)                                    |
 
-**Database connection refused**: Ensure `skateparks-db` is running and healthy (`docker compose ps`). Test runs start it automatically.
+## CI/CD
 
-**Tests fail with DB errors**: Reload schema:
+`.github/workflows/ci-cd.yml` runs on PRs and on pushes to `main`:
 
-```bash
-sh scripts.sh test-server schema-load
-```
+| Job                | Runs                                                                            |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `workflow-lint`    | actionlint, hadolint                                                            |
+| `test`             | Tests, then system tests. `test/lib` is **not** in its list of test directories |
+| `rubocop-brakeman` | Zeitwerk, RuboCop, Brakeman, bundle-audit                                       |
+| `herb-prettier`    | Prettier, Herb lint and format, `pnpm audit --audit-level moderate`             |
+| `docker-validate`  | PRs only: builds the `linux/arm64` production image                             |
+| `docker-publish`   | `main` only: publishes the image to GHCR as `:latest` and `:sha-<short>`        |
+| `deploy`           | `main` only: triggers the Dokploy webhook                                       |
 
-**Gem changes not taking effect**: Volume mount means Gemfile changes apply, but native extensions need rebuild.
+The first four must pass before the image jobs run. Changes to only `docs/` or Markdown files skip this workflow; `markdown.yml` checks Markdown with Prettier.
 
-**Permission errors on volume**: Check `CODEBASE_VOLUME` env var is set in `.env`.
+`audit.yml` runs bundle-audit and `pnpm audit` against `main` daily, so new advisories show up before they block a PR.
 
-**Never run `bin/rails test` locally** — tests require the Docker DB/Redis.
+## Renovate
 
-**Never `docker compose down -v` in production** — destroys named volumes.
+`.github/workflows/renovate.yml` runs self-hosted Renovate daily at 00:00 UTC. Package rules are in `renovate.json`, runner settings in `.github/renovate-config.json5`.
 
-## WSL `scripts.sh` encoding
+- **PRs:** one automerged PR for non-major updates, and separate PRs for majors by ecosystem, PostgreSQL and formatters.
+- **Schedule:** regular updates open before 10am Athens time. GitHub can delay scheduled runs by hours, so avoid narrow windows in `renovate.json`: `schedule:weekly` (Monday before 4am) never matched.
+- **Transitive dependencies:** only Monday's lock file maintenance updates them. OSV alerts do not cover them.
+- **Troubleshooting:** the workflow stays green when a branch fails. Check "Errored" in the Dependency Dashboard issue, then run the workflow manually with `logLevel=debug`, `dryRun` and `ignoreSchedule`. The dashboard can also force pending branches.
 
-CRLF line endings can break `scripts.sh` on WSL. Fix:
+**One-time GitHub setup:**
 
-```bash
-sudo apt-get install dos2unix
-dos2unix scripts.sh
-```
+1. Create a private [GitHub App](https://github.com/settings/apps/new) with the webhook disabled, and install it on this repository only. It authors Renovate's commits and PRs. Permissions: read for Administration and Dependabot alerts; read and write for Checks, Commit statuses, Contents, Issues, Pull requests and Workflows.
+2. Under Settings → Secrets and variables → Actions, add the variable `RENOVATE_APP_CLIENT_ID` and the secret `RENOVATE_APP_PRIVATE_KEY` (contents of a generated `.pem` key).
+3. Under Settings → Actions → General, enable **Allow GitHub Actions to create and approve pull requests**.
+4. Run the workflow manually once to verify.
+
+## Production
+
+The app runs on Dokploy as application `web`, behind Cloudflare and Traefik. Merging to `main` deploys it. Never run `docker compose down -v` there: it destroys the named volumes.
+
+### Roll back a deploy
+
+The manual **Rollback production** workflow (`rollback.yml`) points `:latest` at an older image, reverses the migrations added since, redeploys and waits for the healthcheck.
+
+1. Choose the target commit from `git log --oneline -15` or Dokploy → `web` → Deployments. GHCR keeps about 10 recent images, so you cannot go back further.
+2. GitHub → Actions → **Rollback production** → **Run workflow**, on branch `main`:
+   - **Target commit SHA:** empty means the previous successful deployment.
+   - **Skip migration reversal:** leave unchecked unless there were no migrations or you already reversed them.
+3. Check that the run is green, <https://www.skateparks.gr/healthcheck> returns 200, and Dokploy shows `Rollback to <sha> via rollback.yml`.
+
+`main` still contains the bad commit, so the next merge deploys it again. Follow up with `git revert`. Reverting a migration commit deletes the file but leaves the schema change, so reverse the migration first (this workflow does) or write a new one that undoes it.
+
+The workflow needs the repository secrets `DOKPLOY_API_KEY` and `DOKPLOY_WEBHOOK_KEY`. It reverses migrations inside the running container through a Dokploy schedule, `ops-rollback-migrations`, which it creates on first use.
+
+### Restore the database from a backup
+
+Dokploy dumps the `skateparks` database to Cloudflare R2 daily at midnight UTC (destination `R2-skateparks`, bucket `skateparks`, prefix `postgres/`). You can only restore to one of those dumps, and **everything written after it is lost**.
+
+1. Dokploy → Postgres service `postgres` → Backups: check that the dump you want is marked `done`.
+2. Stop app traffic if possible.
+3. If the bad deploy included migrations, first [roll back](#roll-back-a-deploy) so the running image matches the restored schema.
+4. Restore the dump from the Dokploy dashboard, or download it from R2 and use `pg_restore`.
+5. Redeploy if needed, then check <https://www.skateparks.gr/healthcheck> and spot-check the data.
+
+### Email
+
+Production sends mail through Resend over SMTP as `noreply@skateparks.gr`. Sidekiq delivers it and retries failures, so check `/admin/sidekiq` when an email does not arrive.
+
+- **Port:** 587 with STARTTLS. Hetzner [blocks outbound 25 and 465](https://docs.hetzner.com/cloud/servers/faq/) by default, which shows up as `Net::OpenTimeout`.
+- **Rails credentials:** `resend.api_key`, a Resend key with sending access only.
+- **Cloudflare DNS:** the records Resend lists for `skateparks.gr`: a DKIM TXT on `resend._domainkey` and DNS-only CNAMEs on `send` and `rsend`. None are on the root domain, so Email Routing is unaffected.
+
+### Client IP behind Cloudflare
+
+`lib/middleware/cloudflare_client_ip.rb` sets `request.remote_ip` from `CF-Connecting-IP`, but only when the request carries a secret that our Cloudflare zone adds. The same value must be in both places:
+
+- **Rails credentials:** `cloudflare.origin_secret`.
+- **Cloudflare:** a request header transform rule on `skateparks.gr`, for all incoming requests, that sets the static header `X-Origin-Auth`.
+
+If the values differ or one is missing, including while you change the secret, the site still works, but visitors share per-IP rate limits because `request.remote_ip` is a Cloudflare address.
+
+### Firewall
+
+Ports 80 and 443 accept traffic only from Cloudflare, so every domain on the server must be proxied by Cloudflare.
+
+The `Cloudflare IP ranges` workflow compares `.github/cloudflare-ips.txt` with Cloudflare's list every Monday and fails if they differ. When it does:
+
+1. Update the sources of **both** the port 80 and port 443 rules in the hosting provider's console. Add new ranges promptly: visitors arriving through a missing range get Cloudflare 522 errors.
+2. Update `.github/cloudflare-ips.txt` to match, sorted with `LC_ALL=C sort`.

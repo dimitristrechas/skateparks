@@ -1,46 +1,44 @@
 # AGENTS.md
 
-Rails 8.1 skatepark directory app (Ruby 4.0.9, PostgreSQL 17 in dev/test/CI — pinned to the production major, Hotwire, Tailwind 4.3).
+Skatepark directory app: Rails 8.1, Ruby (version in `.ruby-version`), PostgreSQL 17, Hotwire, Tailwind 4.
 
-**This file is the canonical source for project instructions and quality expectations.** Cursor rules under `.cursor/rules/` extend it for editor-specific behavior. Claude Code agents (`.claude/agents/`), OpenCode (`opencode.json`), and Codex (`.codex/`, `.agents/skills/`) should mirror this contract, not replace it.
+**This file is the canonical source for project instructions.** Tool-specific files (`.cursor/`, `.claude/`, `.codex/`, `opencode.json`) extend it and must not contradict it.
 
 ## Rules
 
-- Do not commit unless explicitly instructed
-- All code must pass linting (RuboCop, Herb, Prettier) and CI parity checks (`sh scripts.sh ci`) before PR open/merge to `main`
-- Prefer `sh scripts.sh` for development server, test server, lint, and formatter workflows whenever it supports the task. Fall back to direct `docker compose`, `bundle`, or `pnpm` commands only when `scripts.sh` does not cover the needed operation or automation requires a non-interactive command.
-- **Tiered gates (fast path for simple commits):** for WIP commits on a feature branch, `sh scripts.sh gate-quick` (`lint-changed` + `test-changed` vs `main`) is enough for the paths it maps. Run full `sh scripts.sh test --fast` (or `sh scripts.sh test` for coverage) and `sh scripts.sh ci` once before push + PR open/merge, not on every WIP commit. `test-changed` auto-falls-back to `test --fast` + `test --system` for migrations, schema, Gemfile, factories/test helpers, or >10 files, but changes to `app/workers/`, `lib/`, or `config/routes.rb` are not mapped to tests — run `sh scripts.sh test --fast` for those. Do not rely on `sh scripts.sh lint` or pre-commit hooks alone for the final gate — CI also runs `pnpm audit --audit-level moderate`, which is not included in `sh scripts.sh lint` or pre-commit hooks; run it via `sh scripts.sh ci` / `sh scripts.sh security` (pre-push also runs it).
-- **Commit messages:** Use [Conventional Commits](https://www.conventionalcommits.org/) — see [.agent-docs/conventions.md](.agent-docs/conventions.md#commit-messages). Always include a `type` prefix and colon (e.g. `feat:`, `fix:`, `chore(agents):`). Do **not** use unprefixed subjects like `Add …` or `Refactor …`.
+- Do not commit unless explicitly instructed.
+- Use `sh scripts.sh` for the dev server, tests, linting and formatting. Use `docker compose`, `bundle` or `pnpm` directly only for what it does not cover.
+- Tests run only in Docker. Never run `bin/rails test` on the host.
+- **WIP commits on a feature branch:** `sh scripts.sh gate-quick` is enough. It has no test mapping for `app/workers/`, `lib/` or `config/routes.rb`; run `sh scripts.sh test --fast` when you change those.
+- **Before push, PR or merge to `main`:** run `sh scripts.sh test --fast` and `sh scripts.sh ci` once. `lint` and the pre-commit hooks are not enough: they skip `pnpm audit`, which CI runs.
+- **Commit messages:** [Conventional Commits](https://www.conventionalcommits.org/), always with a type prefix (`feat:`, `fix(SK8-123):`, `chore(agents):`). See [conventions](.agent-docs/conventions.md#commit-messages).
 
-## Product quality (i18n, a11y, performance, UI)
+## Product quality
 
-- **User-facing copy:** No hardcoded English (or other locale strings) in views, components, mailers, or flash where `I18n.t` / YAML keys are appropriate. Use Mobility-translated model attributes for per-record content; use `config/locales/*.yml` for chrome, labels, ARIA strings, and shared UI. Add keys for **both** `en` and `el` when introducing new copy.
-- **Mobility queries:** For `where` / `order` on translated columns, use `Model.i18n` (see [.agent-docs/conventions.md](.agent-docs/conventions.md)).
-- **Accessibility:** Semantic HTML first; meaningful labels for interactive controls; keyboard support (Tab, Enter, Escape, arrows where applicable); visible focus; sufficient contrast. Decorative SVGs should use `aria-hidden="true"`.
-- **Mobile / responsive:** Mobile-first layouts; respect touch targets (project components already use `min-h-8` / `min-w-8` patterns—follow them).
-- **N+1 / queries:** For index, show, and admin lists, eager-load associations the view touches (`includes`, `preload`, `eager_load` as appropriate). After changing controllers or associations, verify query counts in tests or development (see [.agent-docs/commands.md](.agent-docs/commands.md)).
-- **Browser sanity check:** After UI, view, route, controller, or locale changes, run `sh scripts.sh browser smoke` (agent-browser against the dev server; public + admin, `en` + `el`) before PR open. All agents use agent-browser for this — see the `browser-smoke` skill. Admin credentials come from `.env` via `sh scripts.sh browser login`; never read or echo them.
-- **Visual consistency:** Prefer existing ViewComponents and patterns in `app/assets/tailwind/application.css` before ad hoc Tailwind. Match focus rings, spacing, and button styles used by `ButtonComponent`, `IconButtonComponent`, etc.
+- **Copy:** No hardcoded user-facing strings in views, components, mailers or flash. Use `I18n.t` with keys in **both** `en.yml` and `el.yml` for interface text, and Mobility attributes for per-record content. Query translated columns through `Model.i18n` ([details](.agent-docs/conventions.md#translations)).
+- **Accessibility:** Semantic HTML first, accessible names on controls, keyboard support (Tab, Enter, Escape, arrows where applicable) without traps, visible focus, sufficient contrast. Decorative SVGs get `aria-hidden="true"`.
+- **Responsive:** Mobile-first. Keep touch targets at the existing `min-h-8` / `min-w-8` or larger.
+- **Queries:** Eager-load every association that an index, show or admin list touches. After changing controllers or associations, check query counts ([how](docs/minitest-implementation.md#query-count-guards)).
+- **Visual consistency:** Reuse ViewComponents (`ButtonComponent`, `IconButtonComponent`, …) and the patterns in `app/assets/tailwind/application.css` before writing ad hoc Tailwind. Match their focus rings and spacing.
+- **Browser check:** After UI, view, route, controller or locale changes, run `sh scripts.sh browser smoke` before opening a PR (see the `browser-smoke` skill). Never read or echo the admin credentials in `.env`.
 
-## Agent skills
+## Project tracking
 
-### Issue tracker
-
-Issues live in Linear (team `SK8`, via the `linear` MCP server). Always use full identifiers (`SK8-<n>`), and the identifier as commit scope.
-
-### Triage labels
-
-Five default triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`).
-
-### Domain docs
-
-Single-context layout: `GLOSSARY.md` and `docs/adr/` at the repo root when terms or decisions get recorded.
+- **Issues:** Linear, team `SK8`, via the `linear` MCP server. Always write full identifiers (`SK8-<n>`) and use them as the commit scope.
+- **Triage labels:** `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
+- **Domain docs:** record terms in `GLOSSARY.md` and decisions in `docs/adr/`, both at the repo root. Create them when first needed.
 
 ## Reference
 
-- Operations & troubleshooting: [.agent-docs/operations.md](.agent-docs/operations.md)
-- Commands: [.agent-docs/commands.md](.agent-docs/commands.md)
-- Conventions: [.agent-docs/conventions.md](.agent-docs/conventions.md)
-- Testing guide: [docs/minitest-implementation.md](docs/minitest-implementation.md)
-- Authorization and Authentication guide: [docs/authentication-authorization.md](docs/authentication-authorization.md)
-- Cross-tool AI and MCP: [.agent-docs/ai-tooling.md](.agent-docs/ai-tooling.md)
+| Topic                                           | Document                                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| First-time setup                                | [README.md](README.md)                                                       |
+| Commands and quality gates                      | [.agent-docs/commands.md](.agent-docs/commands.md)                           |
+| Code and commit conventions                     | [.agent-docs/conventions.md](.agent-docs/conventions.md)                     |
+| Environment, CI/CD, production, troubleshooting | [.agent-docs/operations.md](.agent-docs/operations.md)                       |
+| Agents, skills and MCP servers across AI tools  | [.agent-docs/ai-tooling.md](.agent-docs/ai-tooling.md)                       |
+| Writing tests                                   | [docs/minitest-implementation.md](docs/minitest-implementation.md)           |
+| Authentication and authorization                | [docs/authentication-authorization.md](docs/authentication-authorization.md) |
+| SEO metadata, structured data, sitemap          | [docs/seo-guide.md](docs/seo-guide.md)                                       |
+| Homepage announcements                          | [docs/site-announcements.md](docs/site-announcements.md)                     |
+| Visitor video suggestions                       | [docs/video-suggestions.md](docs/video-suggestions.md)                       |

@@ -9,10 +9,6 @@ compatibility: opencode
 
 # Browser smoke checks
 
-Canonical project instructions live in **`AGENTS.md`**. Commands: **`.agent-docs/commands.md`**.
-
-Two layers, same browser engine (Chromium):
-
 | Layer                     | Command                       | Runs against                            | Use for                                      |
 | ------------------------- | ----------------------------- | --------------------------------------- | -------------------------------------------- |
 | agent-browser smoke       | `sh scripts.sh browser smoke` | Dev server (`localhost:3002`, dev DB)   | Fast sanity check of real data, both locales |
@@ -26,7 +22,7 @@ browsers or MCP browser servers, so results are comparable across agents.
 
 1. `agent-browser` on the host (`brew install agent-browser && agent-browser install`). Run `agent-browser skills get core` once if you need the command reference.
 2. Dev stack up: `sh scripts.sh dev up` (app on `http://localhost:3002`).
-3. `.env` has `ADMIN_EMAIL` / `ADMIN_PASSWORD`. The admin user exists only if `sh scripts.sh dev seed` ran while no admin existed.
+3. An admin user matching `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env`. `sh scripts.sh dev seed` creates it if no admin exists.
 
 **Never read, print, or pass admin credentials yourself.** `sh scripts.sh browser login` reads them from `.env` and saves the signed-in state to `tmp/agent-browser/admin-state.json` (gitignored).
 
@@ -63,18 +59,15 @@ agent-browser --session skateparks-public screenshot tmp/agent-browser/screensho
 
 - Public pages: session `skateparks-public`. Admin pages: session `skateparks-admin`.
 - Greek: append `?locale=el`; English is the default (no param).
-- Review against `AGENTS.md` product quality: translated copy in both locales, labelled controls, keyboard
-  reachability, visible focus, mobile layout.
+- Review against the product quality section of `AGENTS.md`.
 - Do not submit destructive admin actions (ban, reject, delete) against dev data unless asked.
 
 ## Capybara system tests
 
-- Base class: `test/application_system_test_case.rb` (Selenium + headless Chrome; `sign_in_as(user)`,
-  `localized_path(path, locale)`).
+- Base class: `ApplicationSystemTestCase`, with `sign_in_as(user)` and `localized_path(path, locale)`.
 - `sh scripts.sh test --system [path]` starts the `skateparks-chrome` container (compose profile `test`)
-  and runs with `SELENIUM_REMOTE_URL`, one worker, no coverage. CI runs `bin/rails test test/system` with the
-  runner's local Chrome.
-- `bin/rails test` and `sh scripts.sh test` do **not** include system tests.
+  and runs one worker without coverage. CI uses the runner's own Chrome.
+- `sh scripts.sh test` does **not** include system tests.
 - Failure screenshots: `tmp/screenshots/`.
 - Keep system tests few and journey-level (sign-in, admin access, critical public pages). Prefer
   controller/component tests for everything else (see `rails-testing` skill).
