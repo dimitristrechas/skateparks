@@ -68,11 +68,11 @@ Rails.application.configure do
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
     address: 'smtp.resend.com',
-    port: 465,
+    port: 587, # Hetzner blocks outbound 25 and 465.
     user_name: 'resend',
     password: Rails.application.credentials.dig(:resend, :api_key),
     authentication: :plain,
-    tls: true,
+    enable_starttls: true,
     open_timeout: 5,
     read_timeout: 10,
   }
