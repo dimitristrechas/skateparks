@@ -28,5 +28,6 @@ module Skateparks
 
     # nil keeps canonical URLs on the request host.
     config.x.canonical_host = nil
+    config.x.analytics_enabled = false
   end
 end

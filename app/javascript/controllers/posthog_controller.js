@@ -4,6 +4,27 @@ const CONSENT_KEY = "analytics_consent";
 const ACCEPTED = "accepted";
 const REJECTED = "rejected";
 
+// Module state survives Turbo visits, so the banner is reported once per full page load.
+let bannerReported = false;
+
+function dropPrivatePageEvents(event) {
+  const url = event?.properties?.$current_url || window.location.href;
+
+  return window.isPrivateAnalyticsUrl(url) || window.isPrivateAnalyticsUrl(window.location.href) ? null : event;
+}
+
+// Umami needs no consent, so it can also count visitors who never answer the banner.
+function trackConsentEvent(name) {
+  if (window.umami) {
+    window.umami.track(name);
+    return;
+  }
+
+  document
+    .querySelector("script[data-website-id]")
+    ?.addEventListener("load", () => window.umami?.track(name), { once: true });
+}
+
 export default class extends Controller {
   static targets = ["banner", "consentStatus", "consentAccept", "consentReject"];
 
@@ -24,8 +45,13 @@ export default class extends Controller {
     this.updateConsentStatus();
   }
 
+  disconnect() {
+    if (window.isPrivateAnalyticsUrl?.(window.location.href)) this.stopSessionRecording();
+  }
+
   accept(event) {
     event.preventDefault();
+    this.reportFirstChoice("consent-accepted");
     localStorage.setItem(CONSENT_KEY, ACCEPTED);
     this.enableAnalytics();
     this.hideBanner();
@@ -34,10 +60,15 @@ export default class extends Controller {
 
   reject(event) {
     event.preventDefault();
+    this.reportFirstChoice("consent-rejected");
     localStorage.setItem(CONSENT_KEY, REJECTED);
     this.disableAnalytics();
     this.hideBanner();
     this.updateConsentStatus();
+  }
+
+  reportFirstChoice(name) {
+    if (!localStorage.getItem(CONSENT_KEY)) trackConsentEvent(name);
   }
 
   applyConsentState(consent) {
@@ -63,6 +94,7 @@ export default class extends Controller {
       capture_pageview: "history_change",
       person_profiles: "identified_only",
       disable_session_recording: true,
+      before_send: dropPrivatePageEvents,
     });
   }
 
@@ -103,6 +135,11 @@ export default class extends Controller {
   showBanner() {
     if (this.hasBannerTarget) {
       this.bannerTarget.classList.remove("hidden");
+
+      if (!bannerReported) {
+        bannerReported = true;
+        trackConsentEvent("consent-banner-shown");
+      }
     }
   }
 
