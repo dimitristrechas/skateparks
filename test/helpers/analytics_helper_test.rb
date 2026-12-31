@@ -3,71 +3,52 @@ require 'test_helper'
 class AnalyticsHelperTest < ActionView::TestCase
   tests AnalyticsHelper
 
-  def test_cookie_consent_enabled_false_on_admin_path
-    stubs(:request).returns(stub(path: '/admin'))
+  def setup
+    Rails.configuration.x.stubs(:analytics_enabled).returns(true)
+  end
+
+  def test_enabled_on_public_paths
+    %w[/ /about /skateparks/31-voula /sessions-guide].each do |path|
+      stubs(:request).returns(stub(path: path))
+
+      with_posthog_key('phc_test') do
+        assert_predicate self, :analytics_enabled?, path
+        assert_predicate self, :cookie_consent_enabled?, path
+      end
+    end
+  end
+
+  def test_disabled_on_private_paths
+    %w[/admin /admin/users /session/new /password_resets/token/edit /account/profile].each do |path|
+      stubs(:request).returns(stub(path: path))
+
+      with_posthog_key('phc_test') do
+        assert_not analytics_enabled?, path
+        assert_not cookie_consent_enabled?, path
+      end
+    end
+  end
+
+  def test_disabled_outside_production
+    Rails.configuration.x.stubs(:analytics_enabled).returns(false)
+    stubs(:request).returns(stub(path: '/about'))
 
     with_posthog_key('phc_test') do
+      assert_not analytics_enabled?
       assert_not cookie_consent_enabled?
     end
   end
 
-  def test_cookie_consent_enabled_false_when_api_key_blank
+  def test_cookie_consent_disabled_without_posthog_key
     stubs(:request).returns(stub(path: '/about'))
 
     with_posthog_key(nil) do
+      assert_predicate self, :analytics_enabled?
       assert_not cookie_consent_enabled?
-    end
-  end
-
-  def test_cookie_consent_enabled_true_with_key_on_public_path
-    stubs(:request).returns(stub(path: '/about'))
-
-    with_posthog_key('phc_test') do
-      assert_predicate self, :cookie_consent_enabled?
-    end
-  end
-
-  def test_posthog_enabled_false_on_admin_path
-    stubs(:request).returns(stub(path: '/admin'))
-    in_production do
-      with_posthog_key('phc_test') do
-        assert_not posthog_enabled?
-      end
-    end
-  end
-
-  def test_posthog_enabled_false_when_api_key_blank
-    stubs(:request).returns(stub(path: '/about'))
-    in_production do
-      with_posthog_key(nil) do
-        assert_not posthog_enabled?
-      end
-    end
-  end
-
-  def test_posthog_enabled_false_outside_production
-    stubs(:request).returns(stub(path: '/about'))
-
-    with_posthog_key('phc_test') do
-      assert_not posthog_enabled?
-    end
-  end
-
-  def test_posthog_enabled_true_in_production_with_key_on_public_path
-    stubs(:request).returns(stub(path: '/about'))
-    in_production do
-      with_posthog_key('phc_test') do
-        assert_predicate self, :posthog_enabled?
-      end
     end
   end
 
   private
-
-  def in_production
-    Rails.env.stubs(:production?).returns(true)
-    yield
-  end
 
   def with_posthog_key(value)
     previous = ENV.fetch('POSTHOG_API_KEY', nil)

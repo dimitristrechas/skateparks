@@ -1,0 +1,11 @@
+<script nonce="<%= content_security_policy_nonce %>">
+  // Turbo keeps loaded analytics scripts running on pages that never render them.
+  window.isPrivateAnalyticsUrl = (url) => {
+    const { pathname } = new URL(url, window.location.origin);
+    return <%= raw json_escape(AnalyticsHelper::PRIVATE_PATHS.to_json) %>.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+  };
+
+  window.filterUmamiPayload = (_type, payload) => (window.isPrivateAnalyticsUrl(payload.url) ? null : payload);
+</script>

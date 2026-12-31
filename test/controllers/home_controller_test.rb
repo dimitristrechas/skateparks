@@ -180,6 +180,8 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
   end
 
   def test_get_privacy_renders_consent_status_when_cookie_consent_enabled
+    Rails.configuration.x.stubs(:analytics_enabled).returns(true)
+
     with_posthog_key('phc_test') do
       get privacy_path
 

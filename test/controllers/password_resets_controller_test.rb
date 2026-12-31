@@ -12,6 +12,13 @@ class PasswordResetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test 'should keep the reset token out of the referrer' do
+    get edit_password_reset_url(create(:user).password_reset_token)
+
+    assert_response :success
+    assert_equal 'strict-origin', response.headers['Referrer-Policy']
+  end
+
   test 'should send password reset email for existing user' do
     user = create(:user)
     assert_emails 1 do

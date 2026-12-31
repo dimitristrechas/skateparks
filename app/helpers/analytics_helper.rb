@@ -1,12 +1,17 @@
 module AnalyticsHelper
-  def cookie_consent_enabled?
-    return false if request.path.start_with?('/admin')
-    return false if ENV['POSTHOG_API_KEY'].blank?
+  PRIVATE_PATHS = %w[/admin /session /password_resets /account].freeze
 
-    true
+  def analytics_enabled?
+    Rails.configuration.x.analytics_enabled && !private_analytics_path?(request.path)
   end
 
-  def posthog_enabled?
-    cookie_consent_enabled? && Rails.env.production?
+  def cookie_consent_enabled?
+    analytics_enabled? && ENV['POSTHOG_API_KEY'].present?
+  end
+
+  private
+
+  def private_analytics_path?(path)
+    PRIVATE_PATHS.any? { |prefix| path == prefix || path.start_with?("#{prefix}/") }
   end
 end

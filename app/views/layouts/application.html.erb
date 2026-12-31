@@ -102,11 +102,13 @@
       })
     </script>
 
-    <% if Rails.env.production? && !request.path.start_with?("/admin") %>
+    <% if analytics_enabled? %>
+      <%= render "application/analytics_filters" %>
       <script
         src="https://umami.dimitristrechas.com/script.js"
         defer
         data-website-id="8069aac7-fcfc-4784-bd61-6616285973fd"
+        data-before-send="filterUmamiPayload"
       >
       </script>
     <% end %>

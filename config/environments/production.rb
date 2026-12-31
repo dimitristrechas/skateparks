@@ -93,6 +93,7 @@ Rails.application.configure do
 
   # Host for canonical, og:url, hreflang and JSON-LD URLs, whichever host was requested.
   config.x.canonical_host = 'www.skateparks.gr'
+  config.x.analytics_enabled = true
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   config.hosts = %w[skateparks.gr www.skateparks.gr 127.0.0.1]

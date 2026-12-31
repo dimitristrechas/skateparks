@@ -13,6 +13,7 @@ class PasswordResetsController < ApplicationController
   rate_limit to: 10, within: 15.minutes, only: :update, with: lambda {
     redirect_to edit_password_reset_path(params[:token]), alert: t('authentication.rate_limit_exceeded')
   }
+  before_action :keep_token_out_of_referrer
   before_action :set_user_by_token, only: %i[edit update]
 
   def new; end
@@ -40,6 +41,10 @@ class PasswordResetsController < ApplicationController
   end
 
   private
+
+  def keep_token_out_of_referrer
+    response.headers['Referrer-Policy'] = 'strict-origin'
+  end
 
   # Re-checks the token under a row lock so concurrent redemptions of one token cannot both succeed:
   # the first commit rotates password_salt, which invalidates the token for the waiting request.
