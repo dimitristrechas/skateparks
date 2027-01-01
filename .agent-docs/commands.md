@@ -24,7 +24,7 @@ sh scripts.sh gate-quick [--base main]        # lint-changed + test-changed
 sh scripts.sh ci                              # lint --full + security
 
 # Development server
-sh scripts.sh dev up                          # or: down, logs, console, bash, migrate, seed, cache-clear
+sh scripts.sh dev up                          # returns when the app responds; or: down, logs, console, bash, migrate, seed, cache-clear
 sh scripts.sh dev rebuild --force             # rebuild the image and recreate the containers
 sh scripts.sh dev reset --force               # reset the database; deletes its data
 

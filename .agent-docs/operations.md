@@ -17,6 +17,7 @@ One compose stack, `docker-compose.yml`. Container names match service names.
 
 - Tests have no long-running service. Each run starts a disposable container from the `skateparks-dev` image with `RAILS_ENV=test` and `.env.test`.
 - The code is volume-mounted, so changes apply without a rebuild. Gems with native extensions need `sh scripts.sh dev rebuild --force`.
+- `sh scripts.sh dev up` waits until `/healthcheck` responds. If the app crashes, it stops at once and prints the logs and any missing gems.
 - `Dockerfile` is the production image (multi-stage, non-root). `Dockerfile.development` serves development and tests.
 
 ## Pinned versions

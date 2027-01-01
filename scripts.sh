@@ -35,6 +35,7 @@ REDIS_SERVICE_NAME="skateparks-redis"
 CHROME_SERVICE_NAME="skateparks-chrome"
 SELENIUM_REMOTE_URL="http://${CHROME_SERVICE_NAME}:4444"
 WEB_IMAGE="skateparks-dev"
+DEV_WAIT_TIMEOUT=180
 
 INTERACTIVE=true
 
@@ -125,6 +126,23 @@ operation_completed() {
 
 # --- Development server ---
 
+# Start the stack and wait until the app responds. Fails as soon as a container exits.
+dev_compose_up() {
+    local started_at logs
+    started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+    app_compose up -d --wait --wait-timeout "$DEV_WAIT_TIMEOUT" "$@" && return 0
+
+    logs=$(app_compose logs --no-color --no-log-prefix --since "$started_at" "$SERVICE_NAME" 2>&1)
+    echo -e "${YELLOW}Last ${SERVICE_NAME} logs:${NC}"
+    printf '%s\n' "$logs" | tail -n 30
+    if printf '%s\n' "$logs" | grep -q "Bundler::GemNotFound"; then
+        echo -e "${RED}The image is missing gems from Gemfile.lock:${NC}"
+        printf '%s\n' "$logs" | grep -o "Could not find .* in locally installed gems" | sort -u
+        echo -e "${YELLOW}Run: sh scripts.sh dev rebuild --force${NC}"
+    fi
+    return 1
+}
+
 start_dev_server() {
     local rebuild="${1:-false}"
 
@@ -134,7 +152,7 @@ start_dev_server() {
             return 0
         fi
         echo -e "${GREEN}Building and starting development server with fresh build...${NC}"
-        if app_compose up --remove-orphans --build --force-recreate -d; then
+        if dev_compose_up --remove-orphans --build --force-recreate; then
             echo -e "${GREEN}✅ Development server built and started successfully${NC}"
         else
             echo -e "${RED}❌ Failed to build and start development server${NC}"
@@ -145,7 +163,7 @@ start_dev_server() {
 
     if service_exists "$SERVICE_NAME"; then
         echo -e "${GREEN}Starting development server...${NC}"
-        if app_compose start; then
+        if dev_compose_up; then
             echo -e "${GREEN}✅ Development server started successfully${NC}"
         else
             echo -e "${RED}❌ Failed to start development server${NC}"
@@ -153,7 +171,7 @@ start_dev_server() {
         fi
     else
         echo -e "${GREEN}No existing development containers. Building and starting...${NC}"
-        if app_compose up --remove-orphans --build -d; then
+        if dev_compose_up --remove-orphans --build; then
             echo -e "${GREEN}✅ Development server built and started successfully${NC}"
         else
             echo -e "${RED}❌ Failed to build and start development server${NC}"
