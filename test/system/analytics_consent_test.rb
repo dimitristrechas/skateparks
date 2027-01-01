@@ -8,12 +8,7 @@ class AnalyticsConsentTest < ApplicationSystemTestCase
 
     # The SDK never loads, so calls stay in the snippet's queue and no events are sent.
     page.driver.browser.execute_cdp('Network.enable')
-    page.driver.browser.execute_cdp('Network.setBlockedURLs',
-                                    urls: ['*t.skateparks.gr*', '*umami.dimitristrechas.com*'])
-    page.driver.browser.execute_cdp('Page.addScriptToEvaluateOnNewDocument', source: <<~JS)
-      window.umamiEvents = [];
-      window.umami = { track: (name) => window.umamiEvents.push(name) };
-    JS
+    page.driver.browser.execute_cdp('Network.setBlockedURLs', urls: ['*t.skateparks.gr*'])
   end
 
   teardown do
@@ -39,7 +34,6 @@ class AnalyticsConsentTest < ApplicationSystemTestCase
 
     assert_no_button I18n.t('cookie_consent.accept')
     assert_equal ['opt_in_capturing'], queued_consent_calls
-    assert_equal %w[consent-banner-shown consent-accepted], umami_events
   end
 
   test 'rejecting opts out' do
@@ -48,19 +42,6 @@ class AnalyticsConsentTest < ApplicationSystemTestCase
 
     assert_no_button I18n.t('cookie_consent.reject')
     assert_equal ['opt_out_capturing'], queued_consent_calls
-    assert_equal %w[consent-banner-shown consent-rejected], umami_events
-  end
-
-  test 'ignoring the banner reports it once across turbo visits' do
-    visit about_path
-
-    assert_button I18n.t('cookie_consent.accept')
-
-    execute_script("Turbo.visit('#{contact_path}')")
-
-    assert_current_path contact_path
-    assert_button I18n.t('cookie_consent.accept')
-    assert_equal %w[consent-banner-shown], umami_events
   end
 
   test 'turbo navigation to a private page stops tracking' do
@@ -79,19 +60,10 @@ class AnalyticsConsentTest < ApplicationSystemTestCase
 
     assert posthog_keeps_event?(about_path)
     assert_not posthog_keeps_event?('/password_resets/token/edit')
-    assert umami_keeps_event?(about_path)
-    assert_not umami_keeps_event?('/admin')
+    assert_not posthog_keeps_event?('/admin')
   end
 
   private
-
-  def umami_events
-    evaluate_script('window.umamiEvents')
-  end
-
-  def umami_keeps_event?(path)
-    evaluate_script("window.filterUmamiPayload('event', { url: '#{path}' }) !== null")
-  end
 
   def posthog_keeps_event?(path)
     evaluate_script(<<~JS)

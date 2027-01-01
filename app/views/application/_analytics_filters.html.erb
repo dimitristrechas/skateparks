@@ -6,6 +6,4 @@
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
     );
   };
-
-  window.filterUmamiPayload = (_type, payload) => (window.isPrivateAnalyticsUrl(payload.url) ? null : payload);
 </script>
