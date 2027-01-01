@@ -48,6 +48,24 @@ class AnalyticsHelperTest < ActionView::TestCase
     end
   end
 
+  def test_event_tag_carries_present_properties
+    stubs(:request).returns(stub(path: '/skateparks'))
+
+    with_posthog_key('phc_test') do
+      tag = Nokogiri::HTML5.fragment(analytics_event_tag('search', country_code: 'GR', city_id: nil)).at('template')
+
+      assert_equal 'event', tag['data-posthog-target']
+      assert_equal 'search', tag['data-event-name']
+      assert_equal({ 'country_code' => 'GR' }, JSON.parse(tag['data-event-properties']))
+    end
+  end
+
+  def test_event_tag_absent_when_analytics_is_off
+    stubs(:request).returns(stub(path: '/admin'))
+
+    with_posthog_key('phc_test') { assert_nil analytics_event_tag('search') }
+  end
+
   private
 
   def with_posthog_key(value)

@@ -118,6 +118,10 @@ gem 'redis', '~> 6.0'
 gem 'sidekiq'
 gem 'sidekiq-cron'
 
+# Report server errors to PostHog
+gem 'posthog-rails', '~> 3.30'
+gem 'posthog-ruby', '~> 3.0', require: 'posthog'
+
 gem 'foreman', '~> 0.90.0'
 
 gem 'countries', '~> 8.0'

@@ -1,4 +1,5 @@
 class ApplicationController < ActionController::Base
+  before_action { Current.posthog_session_id = PosthogSession.current_id(request) }
   around_action :switch_locale
   before_action :redirect_default_locale_param, if: -> { request.get? || request.head? }
 

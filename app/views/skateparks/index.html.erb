@@ -7,6 +7,15 @@
     <%= link_to t("skip_to_pagination"), "#skatepark-pagination", class: "skip-link" %>
   <% end %>
 
+  <% if @skateparks.total_count.zero? %>
+    <%= analytics_event_tag(
+      "skatepark_search_empty",
+      country_code: params[:country_code].presence,
+      city_id: params[:city_id].presence,
+      distance_km: selected_distance.presence&.to_i
+    ) %>
+  <% end %>
+
   <div class="grid grid-cols-1 place-items-center gap-8 lg:grid-cols-2">
     <%= render partial: "skatepark_result", collection: @skateparks, as: :skatepark %>
   </div>

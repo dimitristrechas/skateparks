@@ -63,7 +63,81 @@ class AnalyticsConsentTest < ApplicationSystemTestCase
     assert_not posthog_keeps_event?('/admin')
   end
 
+  test 'coordinates are removed from events' do
+    visit about_path
+
+    event = evaluate_script(<<~JS)
+      window.posthog._i[0][1].before_send({
+        event: '$autocapture',
+        properties: {
+          $current_url: `${window.location.origin}/skateparks?lat=37.98&lng=23.72&distance=5`,
+          $elements: [{ attr__href: '/skateparks?page=2&lng=23.72' }], count: 1
+        }
+      })
+    JS
+
+    assert_match(/\?lat=redacted&lng=redacted&distance=5\z/, event.dig('properties', '$current_url'))
+    assert_equal '/skateparks?page=2&lng=redacted', event.dig('properties', '$elements', 0, 'attr__href')
+    assert_equal 1, event.dig('properties', 'count')
+  end
+
+  test 'a search without results is reported once' do
+    visit about_path
+    record_captures
+
+    execute_script("Turbo.visit('#{skateparks_path(country_code: 'GR')}')")
+
+    assert_current_path skateparks_path(country_code: 'GR')
+    assert_equal [['skatepark_search_empty', { 'country_code' => 'GR' }]], captures
+
+    execute_script("Turbo.visit('#{contact_path}')")
+
+    assert_current_path contact_path
+
+    page.go_back
+
+    assert_current_path skateparks_path(country_code: 'GR')
+    assert_equal 1, captures.size
+  end
+
+  test 'a search with results is not reported' do
+    create(:skatepark)
+    visit about_path
+    record_captures
+
+    execute_script("Turbo.visit('#{skateparks_path}')")
+
+    assert_current_path skateparks_path
+    assert_empty captures
+  end
+
+  test 'denied location is reported' do
+    visit about_path
+    record_captures
+    execute_script("Turbo.visit('#{skateparks_path}')")
+
+    assert_selector '#distance_5', visible: :all
+    execute_script(<<~JS)
+      navigator.geolocation.getCurrentPosition = (_ok, fail) => fail({ code: 1, PERMISSION_DENIED: 1 });
+      document.getElementById('distance_5').click();
+    JS
+
+    assert_text I18n.t('geolocation_denied')
+    assert_includes captures, ['location_permission_denied', { 'purpose' => 'distance_filter' }]
+  end
+
   private
+
+  def record_captures
+    execute_script(<<~JS)
+      window.captures = [];
+      window.posthog.capture = (name, properties) => window.captures.push([name, properties]);
+    JS
+  end
+
+  def captures
+    evaluate_script('window.captures')
+  end
 
   def posthog_keeps_event?(path)
     evaluate_script(<<~JS)

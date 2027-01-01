@@ -13,8 +13,6 @@ class PosthogSession
       "posthog_session=#{id}" if id
     end
 
-    private
-
     def current_id(request)
       api_key = ENV['POSTHOG_API_KEY'].presence
       cookie = request.cookies["ph_#{api_key}_posthog"] if api_key
@@ -26,6 +24,8 @@ class PosthogSession
       # The visitor controls this cookie, and an error in a log tag would fail the whole request.
       nil
     end
+
+    private
 
     # posthog-js starts a new session past these limits, but only after the page loads.
     def within?(limit, milliseconds)

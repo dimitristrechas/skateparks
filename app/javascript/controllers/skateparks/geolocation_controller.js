@@ -172,6 +172,8 @@ export default class extends Controller {
   };
 
   handleLocationError = (error) => {
+    const purpose = this.pendingNearestSort ? "nearest_sort" : "distance_filter";
+
     if (this.pendingNearestSort) {
       this.pendingNearestSort = false;
       this.restorePreviousSort();
@@ -185,6 +187,7 @@ export default class extends Controller {
 
     if (error.code === error.PERMISSION_DENIED) {
       this.showMessage(this.deniedMessageValue);
+      window.posthog?.capture?.("location_permission_denied", { purpose });
       return;
     }
 
