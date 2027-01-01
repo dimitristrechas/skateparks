@@ -60,11 +60,12 @@
       "internalChecksFilter": "strict"
     },
     {
-      "description": "One PR for all minor/patch/pin/digest updates across gems, npm, Actions, and Docker; automerged after required CI",
+      "description": "One weekly PR for all minor/patch/pin/digest updates across gems, npm, Actions, and Docker; automerged after required CI. Security fixes ignore the schedule",
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
       "matchPackageNames": ["!postgres", "!/^@herb-tools//", "!prettier"],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-non-major",
+      "schedule": ["on monday"],
       "automerge": true,
       "automergeType": "pr"
     },

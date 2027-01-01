@@ -17,6 +17,7 @@ One compose stack, `docker-compose.yml`. Container names match service names.
 
 - Tests have no long-running service. Each run starts a disposable container from the `skateparks-dev` image with `RAILS_ENV=test` and `.env.test`.
 - The code is volume-mounted, so changes apply without a rebuild. Gems with native extensions need `sh scripts.sh dev rebuild --force`.
+- `sh scripts.sh dev up` waits until `/healthcheck` responds. If the app crashes, it stops at once and prints the logs and any missing gems.
 - `Dockerfile` is the production image (multi-stage, non-root). `Dockerfile.development` serves development and tests.
 
 ## Pinned versions
@@ -78,8 +79,8 @@ The first four must pass before the image jobs run. Changes to only `docs/` or M
 
 `.github/workflows/renovate.yml` runs self-hosted Renovate daily at 00:00 UTC. Package rules are in `renovate.json`, runner settings in `.github/renovate-config.json5`.
 
-- **PRs:** one automerged PR for non-major updates, and separate PRs for majors by ecosystem, PostgreSQL and formatters.
-- **Schedule:** regular updates open before 10am Athens time. GitHub can delay scheduled runs by hours, so avoid narrow windows in `renovate.json`: `schedule:weekly` (Monday before 4am) never matched.
+- **PRs:** one automerged weekly PR for non-major updates, and separate PRs for majors by ecosystem, PostgreSQL and formatters.
+- **Schedule:** non-major updates and lock file maintenance run on Mondays, other updates daily before 10am Athens time. Security fixes ignore the schedule. GitHub can delay scheduled runs by hours, so avoid narrow windows in `renovate.json`: `schedule:weekly` (Monday before 4am) never matched.
 - **Transitive dependencies:** only Monday's lock file maintenance updates them. OSV alerts do not cover them.
 - **Troubleshooting:** the workflow stays green when a branch fails. Check "Errored" in the Dependency Dashboard issue, then run the workflow manually with `logLevel=debug`, `dryRun` and `ignoreSchedule`. The dashboard can also force pending branches.
 

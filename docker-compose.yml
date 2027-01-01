@@ -68,6 +68,13 @@ services:
         condition: service_healthy
     ports:
       - "3002:3002"
+    healthcheck:
+      test: ["CMD", "bin/docker-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+      start_interval: 2s
     command: foreman start -f Procfile.dev
 
 volumes:
