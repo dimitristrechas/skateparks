@@ -85,18 +85,18 @@ class AnalyticsConsentTest < ApplicationSystemTestCase
     visit about_path
     record_captures
 
-    execute_script("Turbo.visit('#{skateparks_path(country_code: 'GR')}')")
+    turbo_visit skateparks_path(country_code: 'GR')
 
-    assert_current_path skateparks_path(country_code: 'GR')
+    assert_selector 'template[data-reported]', visible: :all
     assert_equal [['skatepark_search_empty', { 'country_code' => 'GR' }]], captures
 
-    execute_script("Turbo.visit('#{contact_path}')")
+    turbo_visit contact_path
 
-    assert_current_path contact_path
+    assert_no_selector '#distance_5', visible: :all
 
     page.go_back
 
-    assert_current_path skateparks_path(country_code: 'GR')
+    assert_selector '#distance_5', visible: :all
     assert_equal 1, captures.size
   end
 
@@ -105,28 +105,47 @@ class AnalyticsConsentTest < ApplicationSystemTestCase
     visit about_path
     record_captures
 
-    execute_script("Turbo.visit('#{skateparks_path}')")
+    turbo_visit skateparks_path
 
-    assert_current_path skateparks_path
+    assert_selector '#distance_5', visible: :all
     assert_empty captures
   end
 
   test 'denied location is reported' do
+    # ChromeDriver grants location on localhost, and the app hides the message once it sees that.
+    page.driver.browser.execute_cdp('Browser.setPermission', permission: { name: 'geolocation' }, setting: 'denied')
     visit about_path
     record_captures
-    execute_script("Turbo.visit('#{skateparks_path}')")
+    turbo_visit skateparks_path
 
     assert_selector '#distance_5', visible: :all
-    execute_script(<<~JS)
-      navigator.geolocation.getCurrentPosition = (_ok, fail) => fail({ code: 1, PERMISSION_DENIED: 1 });
-      document.getElementById('distance_5').click();
-    JS
+    wait_for_controller 'skateparks--geolocation'
+    execute_script("document.getElementById('distance_5').click()")
 
     assert_text I18n.t('geolocation_denied')
     assert_includes captures, ['location_permission_denied', { 'purpose' => 'distance_filter' }]
+  ensure
+    page.driver.browser.execute_cdp('Browser.resetPermissions')
   end
 
   private
+
+  def turbo_visit(path)
+    execute_script("Turbo.visit('#{path}')")
+
+    assert_current_path path
+  end
+
+  def wait_for_controller(identifier)
+    page.document.synchronize(Capybara.default_max_wait_time, errors: [Capybara::ExpectationNotMet]) do
+      connected = evaluate_script(<<~JS)
+        !!window.Stimulus?.getControllerForElementAndIdentifier(
+          document.querySelector('[data-controller~="#{identifier}"]'), '#{identifier}'
+        )
+      JS
+      raise Capybara::ExpectationNotMet, "#{identifier} did not connect" unless connected
+    end
+  end
 
   def record_captures
     execute_script(<<~JS)
