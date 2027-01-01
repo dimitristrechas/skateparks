@@ -1,93 +1,111 @@
 {
-  "agent": {
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
     "rails-implementer": {
       "description": "Implement or refactor Rails app code — models, controllers, jobs, ViewComponents, Stimulus, Tailwind. Use for feature work spanning backend and UI.",
       "mode": "subagent",
-      "temperature": 0.1,
-      "prompt": "{file:./.claude/agents/rails-implementer.md}"
+      "system": "{file:./.claude/agents/rails-implementer.md}"
     },
     "devops": {
       "description": "Docker, scripts.sh, CI/CD, credentials, environment setup, and deployment troubleshooting. Covers Dokploy production inspection via the dokploy MCP server.",
       "mode": "subagent",
-      "temperature": 0.1,
-      "prompt": "{file:./.claude/agents/devops.md}"
+      "system": "{file:./.claude/agents/devops.md}"
     }
   },
   "mcp": {
-    "github": {
-      "type": "remote",
-      "url": "https://api.githubcopilot.com/mcp/",
-      "enabled": true,
-      "oauth": false,
-      "headers": {
-        "Authorization": "Bearer {env:GITHUB_MCP_TOKEN}"
-      }
-    },
-    "linear": {
-      "type": "remote",
-      "url": "https://mcp.linear.app/mcp",
-      "enabled": true,
-      "oauth": false,
-      "headers": {
-        "Authorization": "Bearer {env:LINEAR_MCP_TOKEN}"
-      }
-    },
-    "exa": {
-      "type": "remote",
-      "url": "https://mcp.exa.ai/mcp",
-      "enabled": true,
-      "oauth": false
-    },
-    "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "enabled": true,
-      "oauth": false,
-      "headers": {
-        "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
-      }
-    },
-    "cloudflare-api": {
-      "type": "remote",
-      "url": "https://mcp.cloudflare.com/mcp",
-      "enabled": true,
-      "oauth": false,
-      "headers": {
-        "Authorization": "Bearer {env:CLOUDFLARE_API_TOKEN}"
-      }
-    },
-    "cloudflare-docs": {
-      "type": "remote",
-      "url": "https://docs.mcp.cloudflare.com/mcp",
-      "enabled": true,
-      "oauth": false
-    },
-    "posthog": {
-      "type": "remote",
-      "url": "https://mcp.posthog.com/mcp",
-      "enabled": true
-    },
-    "dokploy": {
-      "type": "local",
-      "command": ["npx", "-y", "@dokploy/mcp@latest"],
-      "enabled": true,
-      "environment": {
-        "DOKPLOY_URL": "{env:DOKPLOY_URL}",
-        "DOKPLOY_API_KEY": "{env:DOKPLOY_API_KEY}",
-        "DOKPLOY_TOOL_PRESET": "deploy"
+    "servers": {
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_MCP_TOKEN}"
+        }
+      },
+      "linear": {
+        "type": "remote",
+        "url": "https://mcp.linear.app/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:LINEAR_MCP_TOKEN}"
+        }
+      },
+      "exa": {
+        "type": "remote",
+        "url": "https://mcp.exa.ai/mcp",
+        "oauth": false
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:CONTEXT7_API_KEY}"
+        }
+      },
+      "cloudflare-api": {
+        "type": "remote",
+        "url": "https://mcp.cloudflare.com/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:CLOUDFLARE_API_TOKEN}"
+        }
+      },
+      "cloudflare-docs": {
+        "type": "remote",
+        "url": "https://docs.mcp.cloudflare.com/mcp",
+        "oauth": false
+      },
+      "posthog": {
+        "type": "remote",
+        "url": "https://mcp.posthog.com/mcp"
+      },
+      "dokploy": {
+        "type": "local",
+        "command": ["npx", "-y", "@dokploy/mcp@latest"],
+        "environment": {
+          "DOKPLOY_URL": "{env:DOKPLOY_URL}",
+          "DOKPLOY_API_KEY": "{env:DOKPLOY_API_KEY}",
+          "DOKPLOY_TOOL_PRESET": "deploy"
+        }
       }
     }
   },
-  "$schema": "https://opencode.ai/config.json",
-  "permission": {
-    "bash(git commit*)": "ask",
-    "bash(git push*)": "ask",
-    "bash(git reflog*)": "ask",
-    "bash(git reset*)": "ask",
-    "dokploy*": "ask",
-    "cloudflare-api*": "ask",
-    "skill": {
-      "*": "allow"
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "git commit*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reflog*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset*",
+      "effect": "ask"
+    },
+    {
+      "action": "dokploy*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "cloudflare-api*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "allow"
     }
-  }
+  ]
 }

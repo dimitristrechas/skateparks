@@ -10,11 +10,12 @@ The repository supports Cursor, Claude Code, OpenCode and Codex. Do not add GitH
 | ----------- | -------------------------------------- | ----------------------------------- | ---------------------------- | -------------------- |
 | Claude Code | `CLAUDE.md`, which imports `AGENTS.md` | `.claude/agents/`                   | `.claude/skills/`            | `.mcp.json`          |
 | Cursor      | `AGENTS.md`, `.cursor/rules/*.mdc`     | `.cursor/agents/` (symlinks)        | `.cursor/skills/` (symlinks) | `.cursor/mcp.json`   |
-| OpenCode    | `AGENTS.md`                            | `opencode.json` → `.claude/agents/` | `.claude/skills/`            | `opencode.json`      |
+| OpenCode 2  | `AGENTS.md`                            | `opencode.json` → `.claude/agents/` | `.agents/skills/` (symlinks) | `opencode.json`      |
 | Codex       | `AGENTS.md`                            | `.codex/agents/*.toml` (copies)     | `.agents/skills/` (symlinks) | `.codex/config.toml` |
 
 - Codex needs TOML agents, so `.codex/agents/*.toml` repeats the canonical descriptions and instructions. It loads `.codex/` only in trusted projects.
-- OpenCode asks before `git commit`, `push`, `reset` and `reflog`, and before Dokploy and Cloudflare API calls (`permission` in `opencode.json`). `permission.skill` must allow the project skills for OpenCode to list them.
+- Only OpenCode 2 is supported. Write `opencode.json` in the native v2 format (`agents`, `mcp.servers`, `permissions`), not the v1 keys (`agent`, `mcp.<name>`, `permission`).
+- OpenCode asks before `git commit`, `push`, `reset` and `reflog`, and before Dokploy and Cloudflare API calls (`permissions` in `opencode.json`). The last matching rule wins, and an unknown `action` is ignored without an error, so check changes with `opencode debug agents`.
 - Every agent checks the browser with the **agent-browser** CLI through `sh scripts.sh browser` and the `browser-smoke` skill. It needs no MCP server. Editor browsers are fine for ad hoc use only.
 
 ## MCP servers
@@ -72,7 +73,7 @@ export DOKPLOY_API_KEY=<token>      # Dokploy Settings → API/CLI
 
 1. Edit `.claude/agents/<name>.md`.
 2. Copy `description` changes to `opencode.json`, and all changes to `.codex/agents/<name>.toml`.
-3. For a new agent, add the `opencode.json` entry (`mode: subagent`, prompt `{file:./.claude/agents/<name>.md}`) and a symlink in `.cursor/agents/`.
+3. For a new agent, add the `opencode.json` entry under `agents` (`mode: subagent`, `system: "{file:./.claude/agents/<name>.md}"`) and a symlink in `.cursor/agents/`.
 
 **Skill:**
 
