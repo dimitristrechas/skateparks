@@ -9,6 +9,13 @@ module AnalyticsHelper
     analytics_enabled? && ENV['POSTHOG_API_KEY'].present?
   end
 
+  # Reported by posthog_controller.js when the element appears on the page.
+  def analytics_event_tag(name, **properties)
+    return unless cookie_consent_enabled?
+
+    tag.template(data: { posthog_target: 'event', event_name: name, event_properties: properties.compact.to_json })
+  end
+
   private
 
   def private_analytics_path?(path)

@@ -245,6 +245,13 @@ GEM
     pg (1.7.1-aarch64-linux)
     pg (1.7.1-arm64-darwin)
     pg (1.7.1-x86_64-linux)
+    posthog-rails (3.30.8)
+      posthog-ruby (= 3.51.8)
+      railties (>= 5.2.0)
+    posthog-ruby (3.51.8)
+      base64 (>= 0.1)
+      concurrent-ruby (~> 1)
+      logger (>= 1.4)
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
@@ -477,6 +484,8 @@ DEPENDENCIES
   net-imap (>= 0.6.4.1)
   nokogiri (>= 1.19.4)
   pg (~> 1.1)
+  posthog-rails (~> 3.30)
+  posthog-ruby (~> 3.0)
   propshaft
   pry-rails
   puma (~> 8.0, >= 8.0.2)

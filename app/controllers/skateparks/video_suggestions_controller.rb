@@ -67,7 +67,11 @@ module Skateparks
           render turbo_stream: turbo_stream.replace(
             video_suggestion_feedback_target,
             partial: 'skateparks/video_suggestion_feedback',
-            locals: { skatepark: @skatepark, success: t('skateparks.video_suggestion.success') }
+            locals: {
+              skatepark: @skatepark,
+              success: t('skateparks.video_suggestion.success'),
+              submitted: @video_suggestion.present?,
+            }
           )
         end
         format.html do

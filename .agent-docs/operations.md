@@ -2,7 +2,7 @@
 
 **Local:** [Docker](#docker) · [Versions](#pinned-versions) · [Secrets](#environment-files-and-credentials) · [Git hooks](#git-hooks) · [Troubleshooting](#troubleshooting)
 **Delivery:** [CI/CD](#cicd) · [Renovate](#renovate)
-**Production:** [Roll back](#roll-back-a-deploy) · [Restore the database](#restore-the-database-from-a-backup) · [Email](#email) · [Client IP](#client-ip-behind-cloudflare) · [Firewall](#firewall) · [Request logs](#match-request-logs-to-posthog-sessions)
+**Production:** [Roll back](#roll-back-a-deploy) · [Restore the database](#restore-the-database-from-a-backup) · [Email](#email) · [Client IP](#client-ip-behind-cloudflare) · [Firewall](#firewall) · [Server errors](#server-errors-in-posthog) · [Request logs](#match-request-logs-to-posthog-sessions)
 
 ## Docker
 
@@ -143,6 +143,12 @@ The `Cloudflare IP ranges` workflow compares `.github/cloudflare-ips.txt` with C
 
 1. Update the sources of **both** the port 80 and port 443 rules in the hosting provider's console. Add new ranges promptly: visitors arriving through a missing range get Cloudflare 522 errors.
 2. Update `.github/cloudflare-ips.txt` to match, sorted with `LC_ALL=C sort`.
+
+### Server errors in PostHog
+
+Production reports unhandled request errors and every failed Sidekiq attempt (emails included) to PostHog → Error tracking. It uses the `POSTHOG_API_KEY` of the `web` application, whose container also runs Sidekiq.
+
+Errors are sent for every visitor, so `lib/posthog_error_filter.rb` keeps an allowlist of properties and redacts emails and tokens from messages. Update the privacy page before allowing anything that identifies a visitor. If the visitor accepted analytics, the error links to their session replay.
 
 ### Match request logs to PostHog sessions
 

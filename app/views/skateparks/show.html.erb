@@ -100,13 +100,12 @@
           <%= cl_image_tag skatepark_image.image.key,
           width: 400,
           height: 400,
+          crop: :fill,
+          **CLOUDINARY_DEFAULT_SETTINGS,
           class: "h-full w-full object-cover",
           loading: index < 5 ? "eager" : "lazy",
-          srcset:
-            "#{cloudinary_url(skatepark_image.image.key, width: 245, height: 245, **CLOUDINARY_DEFAULT_SETTINGS)} 320w, " \
-              "#{cloudinary_url(skatepark_image.image.key, width: 400, height: 400, **CLOUDINARY_DEFAULT_SETTINGS)} 640w, " \
-              "#{cloudinary_url(skatepark_image.image.key, width: 600, height: 600, **CLOUDINARY_DEFAULT_SETTINGS)} 1600w",
-          sizes: "(max-width: 640px) 320px, 100vw",
+          srcset: cloudinary_srcset(skatepark_image.image.key, [245, 400, 600], square: true),
+          sizes: "(min-width: 1024px) 25vw, 33vw",
           alt: "" %>
         </button>
       <% end %>
@@ -245,12 +244,13 @@
       <div class="sr-only" aria-live="polite" aria-atomic="true" data-skatepark-target="announcer"></div>
 
       <% skatepark_images.each_with_index do |skatepark_image, index| %>
-        <%= cl_image_tag skatepark_image.image.key,
+        <%= image_tag cloudinary_url(skatepark_image.image.key, width: 1600, crop: :limit, **CLOUDINARY_DEFAULT_SETTINGS),
         id: "galleryImage-#{index}",
-        quality: :auto,
-        fetch_format: :auto,
         class: "hidden object-contain w-full h-full",
         loading: "lazy",
+        decoding: "async",
+        srcset: cloudinary_srcset(skatepark_image.image.key, [800, 1200, 1600, 2048]),
+        sizes: "100vw",
         alt: t("skatepark.gallery_image_alt", name: @skatepark.name, current: index + 1, total: skatepark_images.length),
         data: {
           "skatepark-target": "galleryImage",

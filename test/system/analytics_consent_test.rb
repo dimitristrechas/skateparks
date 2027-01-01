@@ -63,7 +63,100 @@ class AnalyticsConsentTest < ApplicationSystemTestCase
     assert_not posthog_keeps_event?('/admin')
   end
 
+  test 'coordinates are removed from events' do
+    visit about_path
+
+    event = evaluate_script(<<~JS)
+      window.posthog._i[0][1].before_send({
+        event: '$autocapture',
+        properties: {
+          $current_url: `${window.location.origin}/skateparks?lat=37.98&lng=23.72&distance=5`,
+          $elements: [{ attr__href: '/skateparks?page=2&lng=23.72' }], count: 1
+        }
+      })
+    JS
+
+    assert_match(/\?lat=redacted&lng=redacted&distance=5\z/, event.dig('properties', '$current_url'))
+    assert_equal '/skateparks?page=2&lng=redacted', event.dig('properties', '$elements', 0, 'attr__href')
+    assert_equal 1, event.dig('properties', 'count')
+  end
+
+  test 'a search without results is reported once' do
+    visit about_path
+    record_captures
+
+    turbo_visit skateparks_path(country_code: 'GR')
+
+    assert_selector 'template[data-reported]', visible: :all
+    assert_equal [['skatepark_search_empty', { 'country_code' => 'GR' }]], captures
+
+    turbo_visit contact_path
+
+    assert_no_selector '#distance_5', visible: :all
+
+    page.go_back
+
+    assert_selector '#distance_5', visible: :all
+    assert_equal 1, captures.size
+  end
+
+  test 'a search with results is not reported' do
+    create(:skatepark)
+    visit about_path
+    record_captures
+
+    turbo_visit skateparks_path
+
+    assert_selector '#distance_5', visible: :all
+    assert_empty captures
+  end
+
+  test 'denied location is reported' do
+    # ChromeDriver grants location on localhost, and the app hides the message once it sees that.
+    page.driver.browser.execute_cdp('Browser.setPermission', permission: { name: 'geolocation' }, setting: 'denied')
+    visit about_path
+    record_captures
+    turbo_visit skateparks_path
+
+    assert_selector '#distance_5', visible: :all
+    wait_for_controller 'skateparks--geolocation'
+    execute_script("document.getElementById('distance_5').click()")
+
+    assert_text I18n.t('geolocation_denied')
+    assert_includes captures, ['location_permission_denied', { 'purpose' => 'distance_filter' }]
+  ensure
+    page.driver.browser.execute_cdp('Browser.resetPermissions')
+  end
+
   private
+
+  def turbo_visit(path)
+    execute_script("Turbo.visit('#{path}')")
+
+    assert_current_path path
+  end
+
+  def wait_for_controller(identifier)
+    page.document.synchronize(Capybara.default_max_wait_time, errors: [Capybara::ExpectationNotMet]) do
+      connected = evaluate_script(<<~JS)
+        !!window.Stimulus?.getControllerForElementAndIdentifier(
+          document.querySelector('[data-controller~="#{identifier}"]'), '#{identifier}'
+        )
+      JS
+      raise Capybara::ExpectationNotMet, "#{identifier} did not connect" unless connected
+    end
+  end
+
+  def record_captures
+    execute_script(<<~JS)
+      window.captures = [];
+      window.posthog.capture = (name, properties) => window.captures.push([name, properties]);
+    JS
+  end
+
+  def captures
+    evaluate_script('window.captures')
+  end
 
   def posthog_keeps_event?(path)
     evaluate_script(<<~JS)
