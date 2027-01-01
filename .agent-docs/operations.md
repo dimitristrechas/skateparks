@@ -146,7 +146,7 @@ The `Cloudflare IP ranges` workflow compares `.github/cloudflare-ips.txt` with C
 
 ### Server errors in PostHog
 
-Production reports unhandled request errors and every failed Sidekiq attempt (emails included) to PostHog → Error tracking. It uses `POSTHOG_API_KEY`, so the `worker` service needs that variable too.
+Production reports unhandled request errors and every failed Sidekiq attempt (emails included) to PostHog → Error tracking. It uses the `POSTHOG_API_KEY` of the `web` application, whose container also runs Sidekiq.
 
 Errors are sent for every visitor, so `lib/posthog_error_filter.rb` keeps an allowlist of properties and redacts emails and tokens from messages. Update the privacy page before allowing anything that identifies a visitor. If the visitor accepted analytics, the error links to their session replay.
 

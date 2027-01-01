@@ -151,7 +151,7 @@ jobs:
         run: bundle exec rails assets:precompile
 
       - name: Run tests
-        run: bundle exec rails test test/components test/controllers test/models test/helpers test/jobs test/workers test/mailers test/channels test/lib
+        run: bundle exec rails test test/components test/controllers test/models test/helpers test/jobs test/workers test/mailers test/channels test/lib test/integration
 
       - name: Run system tests
         run: bundle exec rails test test/system
