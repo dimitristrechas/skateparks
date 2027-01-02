@@ -1,6 +1,7 @@
 name: Renovate
 
 on:
+  # Just after midnight UTC: GitHub can start runs hours late, and Monday-only updates must still land on Monday in Athens
   schedule:
     - cron: "17 0 * * *"
   workflow_dispatch:
@@ -18,30 +19,21 @@ on:
         description: Process updates outside their configured schedule
         type: boolean
         default: false
+  # Ticking a Dependency Dashboard checkbox edits the issue; run at once instead of at the next cron
+  issues:
+    types: [edited]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   renovate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        id: app-token
-        with:
-          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
-
-      - uses: renovatebot/github-action@6207c0d561960041bfbfef7521f6603c895b286a # v48.0.4
-        with:
-          configurationFile: .github/renovate-config.json5
-          token: ${{ steps.app-token.outputs.token }}
-        env:
-          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
-          RENOVATE_DRY_RUN: ${{ inputs.dryRun && 'full' || '' }}
-          RENOVATE_FORCE: ${{ inputs.ignoreSchedule && '{"schedule":[]}' || '' }}
-          RENOVATE_REPOSITORIES: ${{ github.repository }}
+    uses: dimitristrechas/renovate-config/.github/workflows/run-renovate.yml@main
+    with:
+      client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+      config-file: .github/renovate-config.json5
+      log-level: ${{ inputs.logLevel || 'info' }}
+      dry-run: ${{ inputs.dryRun || false }}
+      ignore-schedule: ${{ inputs.ignoreSchedule || false }}
+    secrets:
+      private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}

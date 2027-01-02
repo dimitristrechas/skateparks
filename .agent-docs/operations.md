@@ -77,7 +77,7 @@ The first four must pass before the image jobs run. Changes to only `docs/` or M
 
 ## Renovate
 
-`.github/workflows/renovate.yml` runs self-hosted Renovate daily at 00:17 UTC. Shared settings (schedule, release-age holds, major grouping) come from [`dimitristrechas/renovate-config`](https://github.com/dimitristrechas/renovate-config), repo-specific package rules are in `renovate.json`, runner settings in `.github/renovate-config.json5`.
+`.github/workflows/renovate.yml` runs self-hosted Renovate daily at 00:17 UTC. It calls the shared workflow in `renovate-config`, which holds the Renovate version. Shared settings (schedule, release-age holds, major grouping) come from [`dimitristrechas/renovate-config`](https://github.com/dimitristrechas/renovate-config), repo-specific package rules are in `renovate.json`, runner settings in `.github/renovate-config.json5`.
 
 - **PRs:** one automerged weekly PR for non-major updates, and separate PRs for majors by ecosystem, Ruby minors and majors (30-day hold, manual merge), PostgreSQL and formatters.
 - **Schedule:** non-major updates (including Ruby, PostgreSQL and formatters) and lock file maintenance run on Mondays, majors on any day. Security fixes ignore the schedule. GitHub can delay scheduled runs by hours, so avoid narrow windows in `renovate.json`: `schedule:weekly` (Monday before 4am) never matched.
