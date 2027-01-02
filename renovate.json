@@ -60,12 +60,11 @@
       "internalChecksFilter": "strict"
     },
     {
-      "description": "One weekly PR for all minor/patch/pin/digest updates across gems, npm, Actions, and Docker; automerged after required CI. Security fixes ignore the schedule",
+      "description": "One PR for all minor/patch/pin/digest updates across gems, npm, Actions, and Docker; automerged after required CI",
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
       "matchPackageNames": ["!postgres", "!/^@herb-tools//", "!prettier"],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-non-major",
-      "schedule": ["on monday"],
       "automerge": true,
       "automergeType": "pr"
     },
@@ -136,6 +135,11 @@
     },
     {
       "matchPackageNames": ["renovatebot/github-action"],
+      "schedule": ["on monday"]
+    },
+    {
+      "description": "Keep last: every minor/patch/pin/digest update waits for Monday. The window is the whole day because GitHub can delay scheduled runs by hours. Security fixes ignore the schedule",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
       "schedule": ["on monday"]
     }
   ]
