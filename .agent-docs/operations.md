@@ -80,7 +80,7 @@ The first four must pass before the image jobs run. Changes to only `docs/` or M
 `.github/workflows/renovate.yml` runs self-hosted Renovate daily at 00:00 UTC. Package rules are in `renovate.json`, runner settings in `.github/renovate-config.json5`.
 
 - **PRs:** one automerged weekly PR for non-major updates, and separate PRs for majors by ecosystem, PostgreSQL and formatters.
-- **Schedule:** non-major updates and lock file maintenance run on Mondays, other updates daily before 10am Athens time. Security fixes ignore the schedule. GitHub can delay scheduled runs by hours, so avoid narrow windows in `renovate.json`: `schedule:weekly` (Monday before 4am) never matched.
+- **Schedule:** non-major updates (including Ruby, PostgreSQL and formatters) and lock file maintenance run on Mondays, majors daily before 10am Athens time. Security fixes ignore the schedule. GitHub can delay scheduled runs by hours, so avoid narrow windows in `renovate.json`: `schedule:weekly` (Monday before 4am) never matched.
 - **Transitive dependencies:** only Monday's lock file maintenance updates them. OSV alerts do not cover them.
 - **Troubleshooting:** the workflow stays green when a branch fails. Check "Errored" in the Dependency Dashboard issue, then run the workflow manually with `logLevel=debug`, `dryRun` and `ignoreSchedule`. The dashboard can also force pending branches.
 
