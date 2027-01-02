@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>dimitristrechas/renovate-config:site", ":semanticCommits"],
+  "extends": ["github>dimitristrechas/renovate-config:site"],
   "packageRules": [
     {
       "description": "Gemfile.lock already pins gems. Renovate's pin strategy drops the quotes around Gemfile ranges, which breaks the whole grouped branch",
@@ -10,14 +10,18 @@
     {
       "description": "Hold gem updates 24h (supply-chain buffer); security fixes bypass via vulnerabilityAlerts",
       "matchDatasources": ["rubygems"],
-      "minimumReleaseAge": "1 day",
-      "internalChecksFilter": "strict"
+      "minimumReleaseAge": "1 day"
     },
     {
       "description": "Hold Ruby 3 days so the ruby:<version>-slim Docker image exists before .ruby-version, Gemfile and Dockerfile ARGs bump",
       "matchDepNames": ["ruby"],
-      "minimumReleaseAge": "3 days",
-      "internalChecksFilter": "strict"
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Dockerfiles use FROM ruby:$RUBY_VERSION-slim, where Renovate cannot write a digest: the pin showed up in every PR but never applied",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ruby"],
+      "pinDigests": false
     },
     {
       "description": "One PR for all minor/patch/pin/digest updates across gems, npm, Actions, and Docker; automerged after required CI",
@@ -29,12 +33,13 @@
       "automergeType": "pr"
     },
     {
-      "description": "Ruby minor/major: hold 30 days so native gems (prism, ffi, pg) ship precompiled builds; own PR so a late gem doesn't block other updates",
+      "description": "Ruby minor/major: hold 30 days so native gems (prism, ffi, pg) ship precompiled builds; own PR so a late gem doesn't block other updates; manual merge",
       "matchDepNames": ["ruby"],
       "matchUpdateTypes": ["minor", "major"],
       "minimumReleaseAge": "30 days",
       "groupName": "Ruby (minor/major)",
-      "groupSlug": "ruby-minor-major"
+      "groupSlug": "ruby-minor-major",
+      "automerge": false
     },
     {
       "description": "Node major: .nvmrc and Dockerfile ARGs move together, manual merge",

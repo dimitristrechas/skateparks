@@ -3,8 +3,6 @@
   onboarding: false,
   requireConfig: "optional",
   platform: "github",
-  semanticCommits: "enabled",
-  osvVulnerabilityAlerts: true,
   // Admin-only: lets the "formatters" packageRule reformat in the Renovate branch.
   allowedCommands: [
     "^pnpm install --frozen-lockfile --ignore-scripts$",
