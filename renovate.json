@@ -1,40 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices", ":semanticCommits", ":pinAllExceptPeerDependencies"],
-  "timezone": "Europe/Athens",
-  "schedule": ["before 10am"],
-  "labels": ["dependencies"],
-  "assignees": ["dimitristrechas"],
-  "prHourlyLimit": 0,
-  "prConcurrentLimit": 0,
-  "osvVulnerabilityAlerts": true,
-  "platformAutomerge": true,
-  "rebaseWhen": "auto",
-  "lockFileMaintenance": {
-    "enabled": true,
-    "automerge": true,
-    "schedule": ["on monday"]
-  },
-  "customManagers": [
-    {
-      "description": "Update `# renovate:` annotated *_VERSION env vars in GitHub Actions workflows (e.g. ACTIONLINT_VERSION)",
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>[a-z0-9-]+) depName=(?<depName>\\S+?)(?: versioning=(?<versioning>[a-z0-9-]+))?\\n\\s*[A-Z_]+_VERSION: (?<currentValue>\\S+)"
-      ],
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
-    },
-    {
-      "description": "Update `# renovate:` annotated *_VERSION ARG defaults in Dockerfiles (e.g. RUBY_VERSION, NODE_VERSION)",
-      "customType": "regex",
-      "managerFilePatterns": ["/(^|/|\\.)Dockerfile$/", "/(^|/)Dockerfile\\.[^/]*$/"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>[a-z0-9-]+) depName=(?<depName>\\S+?)(?: versioning=(?<versioning>[a-z0-9-]+))?\\nARG [A-Z_]+_VERSION=(?<currentValue>\\S+)"
-      ],
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
-    }
-  ],
+  "extends": ["github>dimitristrechas/renovate-config:site", ":semanticCommits"],
   "packageRules": [
     {
       "description": "Gemfile.lock already pins gems. Renovate's pin strategy drops the quotes around Gemfile ranges, which breaks the whole grouped branch",
@@ -42,15 +8,9 @@
       "rangeStrategy": "update-lockfile"
     },
     {
-      "description": "Hold npm and gem updates 24h (supply-chain buffer, mirrors pnpm minimumReleaseAge); security fixes bypass via vulnerabilityAlerts",
-      "matchDatasources": ["npm", "rubygems"],
+      "description": "Hold gem updates 24h (supply-chain buffer); security fixes bypass via vulnerabilityAlerts",
+      "matchDatasources": ["rubygems"],
       "minimumReleaseAge": "1 day",
-      "internalChecksFilter": "strict"
-    },
-    {
-      "description": "Hold Node 3 days (supply-chain buffer) so .nvmrc and Dockerfile ARGs bump together in one run",
-      "matchDepNames": ["node"],
-      "minimumReleaseAge": "3 days",
       "internalChecksFilter": "strict"
     },
     {
@@ -85,24 +45,12 @@
       "automerge": false
     },
     {
-      "matchDatasources": ["npm"],
-      "matchUpdateTypes": ["major"],
-      "groupName": "npm packages (major)",
-      "groupSlug": "major-npm-packages"
-    },
-    {
       "description": "Same Docker image across compose, Dockerfiles and CI service containers in one major PR",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["major"],
       "matchPackageNames": ["!ruby", "!postgres"],
       "groupName": "Docker images (major)",
       "groupSlug": "major-docker-images"
-    },
-    {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["major"],
-      "groupName": "GitHub Actions (major)",
-      "groupSlug": "major-github-actions"
     },
     {
       "description": "Local/CI Postgres must match prod (Dokploy, Debian image). Exact minor tag, no digest: PRs only on Postgres minor releases, not base-image rebuilds. Manual merge; update the Dokploy image in the same step.",
@@ -132,15 +80,6 @@
         "fileFilters": ["**/*"],
         "executionMode": "branch"
       }
-    },
-    {
-      "matchPackageNames": ["renovatebot/github-action"],
-      "schedule": ["on monday"]
-    },
-    {
-      "description": "Keep last: every minor/patch/pin/digest update waits for Monday. The window is the whole day because GitHub can delay scheduled runs by hours. Security fixes ignore the schedule",
-      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
-      "schedule": ["on monday"]
     }
   ]
 }
